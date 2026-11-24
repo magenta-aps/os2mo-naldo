@@ -21,6 +21,10 @@ export const load: LayoutLoad = async ({ url }) => {
     throw redirect(302, "/")
   }
 
+  if (!env.PUBLIC_ENABLE_POLICIES && url.pathname.includes("/admin/polic")) {
+    throw redirect(302, "/")
+  }
+
   if (browser) {
     locale.set(window.navigator.language)
   }
