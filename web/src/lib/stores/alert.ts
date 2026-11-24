@@ -3,6 +3,8 @@ import { writable } from "svelte/store"
 interface SuccessAlert {
   message: string
   uuid?: string | null
+  // Where to go once the message shows
+  redirect?: string
   type?:
     | "employee"
     | "organisation"
