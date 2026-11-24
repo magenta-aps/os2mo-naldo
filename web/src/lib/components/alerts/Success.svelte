@@ -9,13 +9,12 @@
   import { updateGlobalNavigation } from "$lib/stores/navigation"
 
   const redirect = () => {
-    // TODO: This is complete garbage, change the type to take `redirect` instead of creating the redirect by a type
-    // type SuccessAlert = {
-    //   message: string
-    //   type?: string
-    //   uuid?: string
-    //   redirect?: string
-    // }
+    if ($success.redirect) {
+      const to = $success.redirect
+      setTimeout(() => goto(to), 400)
+      return
+    }
+    // TODO: Move the types below to `redirect`, then drop this chain
     if (
       $success.type == "organisation" ||
       $success.type == "employee" ||

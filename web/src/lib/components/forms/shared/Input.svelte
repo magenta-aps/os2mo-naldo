@@ -51,6 +51,7 @@
       {name}
       {placeholder}
       bind:value
+      on:keydown
       type="text"
       class="input input-bordered input-{size} rounded text-base font-normal w-full focus:outline-0
       {errors.length ? 'input-error' : 'focus:input-primary'}"
