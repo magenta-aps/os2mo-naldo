@@ -23,8 +23,10 @@ import {
   toState,
   validateDraft,
   visibleGroups,
+  type GroupKey,
 } from "$lib/utils/policies"
 import { describe, expect, it } from "vitest"
+import { groupLabel } from "$lib/components/admin/policies/labels"
 
 const V29 = GraphQlVersion.Version_29
 
@@ -372,5 +374,18 @@ describe("isDraft", () => {
     expect(isDraft("missing")).toBe(false)
     expect(isDraft("no_access")).toBe(false)
     expect(isDraft(undefined)).toBe(false)
+  })
+})
+
+describe("groupLabel", () => {
+  // As svelte-i18n does, a key it has no message for gives nothing
+  const t = (key: string) => (key === "address" ? "adresse" : (undefined as never))
+
+  it("names a group by its label", () => {
+    expect(groupLabel(Collection.Address, t)).toBe("adresse")
+  })
+
+  it("names a collection newer than the labels as MO does", () => {
+    expect(groupLabel("AccessLog" as GroupKey, t)).toBe("AccessLog")
   })
 })
