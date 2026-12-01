@@ -8,7 +8,7 @@
   import { base } from "$app/paths"
   import SearchItem from "$lib/components/search/SearchItem.svelte"
   import { date } from "$lib/stores/date"
-  import { sameDate } from "$lib/utils/date"
+  import { firstValidDay, sameDate } from "$lib/utils/date"
   import { updateGlobalNavigation } from "$lib/stores/navigation"
   import { gql } from "graphql-request"
   import { graphQLClient } from "$lib/http/client"
@@ -46,7 +46,7 @@
             addresses_response(filter: { from_date: $date })
               @include(if: $defaultSearch) {
               objects {
-                current(at: $date) {
+                validities {
                   ...AddressDetails
                 }
               }
@@ -75,15 +75,19 @@
             itusers_response(filter: { from_date: $date })
               @include(if: $defaultSearch) {
               objects {
-                current(at: $date) {
+                validities {
                   user_key
+                  validity {
+                    from
+                    to
+                  }
                 }
               }
             }
             addresses_response(filter: { from_date: $date })
               @include(if: $defaultSearch) {
               objects {
-                current(at: $date) {
+                validities {
                   ...AddressDetails
                 }
               }
@@ -117,10 +121,18 @@
     }
 
     fragment AddressDetails on Address {
+      validity {
+        from
+        to
+      }
       address_type_response {
         uuid
-        current(at: $date) {
+        validities(start: null, end: null) {
           name
+          validity {
+            from
+            to
+          }
         }
       }
       resolve {
@@ -139,13 +151,21 @@
     fragment RsdSearch on Employee {
       engagements_response(filter: { from_date: $date }) {
         objects {
-          current(at: $date) {
+          validities {
+            validity {
+              from
+              to
+            }
             org_unit_response {
               uuid
-              current(at: $date) {
+              validities(start: null, end: null) {
                 name
                 ancestors {
                   name
+                }
+                validity {
+                  from
+                  to
                 }
               }
             }
@@ -231,6 +251,10 @@
   }
   $: revalidateSelection(at)
 
+  // The day the search resolves at. A form's start date is midnight at the
+  // start of a day; the global date is already a day.
+  $: day = at instanceof Temporal.ZonedDateTime ? firstValidDay(at)! : at ?? $date
+
   const itemId = "uuid" // Used by the component to differentiate between items
 
   let items: SearchItems
@@ -245,7 +269,6 @@
     // the date the user eventually chooses — require a date to be set first.
     // (`at === undefined` means no date binding at all, so `$date` is fine.)
     if (at === null) return []
-    const atDate = at ?? $date
 
     spinner = true
     if (abortController) {
@@ -265,7 +288,7 @@
             query: filterText,
           }
         } else {
-          employeeFilter = { from_date: atDate, query: filterText }
+          employeeFilter = { from_date: day, query: filterText }
         }
 
         res = await graphQLClient(abortController.signal).request(
@@ -274,13 +297,13 @@
             employeeFilter: employeeFilter,
             defaultSearch: !env.PUBLIC_ENABLE_RSD_SEARCH,
             limit: 30,
-            date: atDate,
+            date: day,
           }
         )
 
         if (res.employees) {
           return (items = res.employees.objects
-            .map((item) => findClosestValidity(item.validities, atDate))
+            .map((item) => findClosestValidity(item.validities, day))
             .sort(byName))
         }
 
@@ -293,7 +316,7 @@
             query: filterText,
           }
         } else {
-          orgUnitFilter = { from_date: atDate, query: filterText }
+          orgUnitFilter = { from_date: day, query: filterText }
         }
 
         res = await graphQLClient(abortController.signal).request(
@@ -301,13 +324,13 @@
           {
             orgUnitFilter: orgUnitFilter,
             limit: 30,
-            date: atDate,
+            date: day,
           }
         )
 
         if (res.org_units) {
           return (items = res.org_units.objects
-            .map((item) => findClosestValidity(item.validities, atDate))
+            .map((item) => findClosestValidity(item.validities, day))
             .sort(byName))
         }
     }
@@ -383,7 +406,7 @@
       }}
     >
       <div slot="item" let:item>
-        <SearchItem {item} {type} />
+        <SearchItem {item} {type} date={day} />
       </div>
 
       <div slot="selection" let:selection>
