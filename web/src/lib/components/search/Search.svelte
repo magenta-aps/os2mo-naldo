@@ -21,21 +21,24 @@
     type EmployeeSearchQuery,
     type OrgUnitSearchQuery,
   } from "./query.generated"
-  import { env } from "$lib/env"
+  import { env, searchFields } from "$lib/env"
   import InfoTooltip from "$lib/components/shared/InfoTooltip.svelte"
 
   gql`
     query OrgUnitSearch(
       $orgUnitFilter: OrganisationUnitFilter!
-      $defaultSearch: Boolean = true
+      $addressFilter: OrgUnitboundaddressfilter
       $limit: int
-      $date: DateTime
+      $showAddresses: Boolean = true
+      $showUnitType: Boolean = false
+      $showUnitId: Boolean = false
     ) {
       org_units(filter: $orgUnitFilter, limit: $limit) {
         objects {
           validities {
             name
             uuid
+            user_key @include(if: $showUnitId)
             ancestors {
               name
             }
@@ -43,8 +46,16 @@
               from
               to
             }
-            addresses_response(filter: { from_date: $date })
-              @include(if: $defaultSearch) {
+            unit_type_response @include(if: $showUnitType) {
+              validities(start: null, end: null) {
+                name
+                validity {
+                  from
+                  to
+                }
+              }
+            }
+            addresses_response(filter: $addressFilter) @include(if: $showAddresses) {
               objects {
                 validities {
                   ...AddressDetails
@@ -58,22 +69,28 @@
 
     query EmployeeSearch(
       $employeeFilter: EmployeeFilter!
-      $defaultSearch: Boolean = true
+      $addressFilter: EmployeeBoundAddressFilter
+      $ituserFilter: EmployeeBoundITUserFilter
+      $engagementFilter: EmployeeBoundEngagementFilter
       $limit: int
-      $date: DateTime
+      $showAddresses: Boolean = true
+      $showItusers: Boolean = true
+      $showEngagements: Boolean = true
+      $showEngagementId: Boolean = false
+      $showUnitId: Boolean = false
+      $showBirthday: Boolean = false
     ) {
       employees(filter: $employeeFilter, limit: $limit) {
         objects {
           validities {
             name
             uuid
-            cpr_number
+            cpr_number @include(if: $showBirthday)
             validity {
               from
               to
             }
-            itusers_response(filter: { from_date: $date })
-              @include(if: $defaultSearch) {
+            itusers_response(filter: $ituserFilter) @include(if: $showItusers) {
               objects {
                 validities {
                   user_key
@@ -84,15 +101,39 @@
                 }
               }
             }
-            addresses_response(filter: { from_date: $date })
-              @include(if: $defaultSearch) {
+            addresses_response(filter: $addressFilter) @include(if: $showAddresses) {
               objects {
                 validities {
                   ...AddressDetails
                 }
               }
             }
-            ...RsdSearch @skip(if: $defaultSearch)
+            engagements_response(filter: $engagementFilter)
+              @include(if: $showEngagements) {
+              objects {
+                validities {
+                  user_key @include(if: $showEngagementId)
+                  validity {
+                    from
+                    to
+                  }
+                  org_unit_response {
+                    uuid
+                    validities(start: null, end: null) {
+                      name
+                      user_key @include(if: $showUnitId)
+                      ancestors {
+                        name
+                      }
+                      validity {
+                        from
+                        to
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -144,32 +185,6 @@
           __typename
           value
           value2
-        }
-      }
-    }
-
-    fragment RsdSearch on Employee {
-      engagements_response(filter: { from_date: $date }) {
-        objects {
-          validities {
-            validity {
-              from
-              to
-            }
-            org_unit_response {
-              uuid
-              validities(start: null, end: null) {
-                name
-                ancestors {
-                  name
-                }
-                validity {
-                  from
-                  to
-                }
-              }
-            }
-          }
         }
       }
     }
@@ -255,6 +270,43 @@
   // start of a day; the global date is already a day.
   $: day = at instanceof Temporal.ZonedDateTime ? firstValidDay(at)! : at ?? $date
 
+  // A relation resolves at today's date unless its own filter says otherwise.
+  // MO reads a missing to_date as from_date plus a millisecond, an explicit
+  // null as unbounded.
+  type SearchInterval =
+    | { from_date: Temporal.PlainDate }
+    | { from_date: null; to_date: null }
+
+  const addressFilter = (interval: SearchInterval) =>
+    searchFields.addressTypes.includes("*")
+      ? interval
+      : { ...interval, address_type: { user_keys: searchFields.addressTypes } }
+
+  const employeeFieldVariables = (interval: SearchInterval) => ({
+    showAddresses: !!searchFields.addressTypes.length,
+    showItusers: !!searchFields.itusers,
+    showEngagements: !!searchFields.engagements,
+    showBirthday: searchFields.birthday,
+    showEngagementId: searchFields.engagementId,
+    showUnitId: searchFields.unitId,
+    addressFilter: addressFilter(interval),
+    ituserFilter:
+      searchFields.itusers === "*"
+        ? interval
+        : { ...interval, primary: { user_keys: [env.PUBLIC_PRIMARY_CLASS_USER_KEY] } },
+    engagementFilter:
+      searchFields.engagements === "*"
+        ? interval
+        : { ...interval, primary: { user_keys: [env.PUBLIC_PRIMARY_CLASS_USER_KEY] } },
+  })
+
+  const orgUnitFieldVariables = (interval: SearchInterval) => ({
+    showAddresses: !!searchFields.addressTypes.length,
+    showUnitType: searchFields.unitType,
+    showUnitId: searchFields.unitId,
+    addressFilter: addressFilter(interval),
+  })
+
   const itemId = "uuid" // Used by the component to differentiate between items
 
   let items: SearchItems
@@ -278,26 +330,19 @@
 
     let res: EmployeeSearchQuery | OrgUnitSearchQuery
 
+    const interval: SearchInterval =
+      env.PUBLIC_SEARCH_INFINITY && action === "goto"
+        ? { from_date: null, to_date: null }
+        : { from_date: day }
+
     switch (type) {
       case "employee":
-        let employeeFilter
-        if (env.PUBLIC_SEARCH_INFINITY && action === "goto") {
-          employeeFilter = {
-            from_date: null,
-            to_date: null,
-            query: filterText,
-          }
-        } else {
-          employeeFilter = { from_date: day, query: filterText }
-        }
-
         res = await graphQLClient(abortController.signal).request(
           EmployeeSearchDocument,
           {
-            employeeFilter: employeeFilter,
-            defaultSearch: !env.PUBLIC_ENABLE_RSD_SEARCH,
+            employeeFilter: { ...interval, query: filterText },
             limit: 30,
-            date: day,
+            ...employeeFieldVariables(interval),
           }
         )
 
@@ -308,23 +353,12 @@
         }
 
       case "org-unit":
-        let orgUnitFilter
-        if (env.PUBLIC_SEARCH_INFINITY && action === "goto") {
-          orgUnitFilter = {
-            from_date: null,
-            to_date: null,
-            query: filterText,
-          }
-        } else {
-          orgUnitFilter = { from_date: day, query: filterText }
-        }
-
         res = await graphQLClient(abortController.signal).request(
           OrgUnitSearchDocument,
           {
-            orgUnitFilter: orgUnitFilter,
+            orgUnitFilter: { ...interval, query: filterText },
             limit: 30,
-            date: day,
+            ...orgUnitFieldVariables(interval),
           }
         )
 
