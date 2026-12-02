@@ -19,9 +19,12 @@
   import StartDateInput from "$lib/components/forms/shared/StartDateInput.svelte"
   import EndDateInput from "$lib/components/forms/shared/EndDateInput.svelte"
   import EmployeeResults from "./EmployeeResults.svelte"
+  import OrgUnitResults from "./OrgUnitResults.svelte"
   import {
     AdvancedEmployeeSearchDocument,
+    AdvancedOrgUnitSearchDocument,
     type AdvancedEmployeeSearchQuery,
+    type AdvancedOrgUnitSearchQuery,
   } from "./query.generated"
 
   // `page` is the alias paginateQuery reads the objects and cursor from.
@@ -83,20 +86,56 @@
         }
       }
     }
+
+    query AdvancedOrgUnitSearch(
+      $query: String
+      $from: DateTime
+      $to: DateTime
+      $ancestor: OrganisationUnitFilter
+      $limit: int
+      $cursor: Cursor
+    ) {
+      page: org_units(
+        filter: { from_date: $from, to_date: $to, query: $query, ancestor: $ancestor }
+        limit: $limit
+        cursor: $cursor
+      ) {
+        objects {
+          uuid
+          validities {
+            name
+            validity {
+              from
+              to
+            }
+            parent {
+              uuid
+              name
+            }
+          }
+        }
+        page_info {
+          next_cursor
+        }
+      }
+    }
   `
 
   type Employee = AdvancedEmployeeSearchQuery["page"]["objects"][0]
+  type OrgUnit = AdvancedOrgUnitSearchQuery["page"]["objects"][0]
 
   // MO pages are unordered, so a half-loaded table would reshuffle under the
   // reader. Nothing is rendered until every page has arrived and been sorted.
   const PAGE_SIZE = 100
 
+  let type: "employee" | "org-unit" = "employee"
   let query = ""
   let from: Temporal.ZonedDateTime | null | undefined = undefined
   let to: Temporal.ZonedDateTime | null | undefined = undefined
   let unit: { uuid: string; name: string } | undefined = undefined
 
   let employees: Employee[] = []
+  let orgUnits: OrgUnit[] = []
   let searched = false
   let loading = false
   let pagesLoaded = 0
@@ -131,23 +170,36 @@
     searched = true
     pagesLoaded = 0
     employees = []
+    orgUnits = []
 
     try {
       const text = query.trim() || undefined
       const onProgress = (count: number) => (pagesLoaded = count)
 
-      const result = await paginateQuery(
-        AdvancedEmployeeSearchDocument,
-        {
-          query: text,
-          engagement: engagementFilter(),
-          boundEngagement: engagementFilter(),
-        },
-        PAGE_SIZE,
-        onProgress,
-        signal
-      )
-      if (!signal.aborted) employees = result
+      if (type === "employee") {
+        const result = await paginateQuery(
+          AdvancedEmployeeSearchDocument,
+          {
+            query: text,
+            engagement: engagementFilter(),
+            boundEngagement: engagementFilter(),
+          },
+          PAGE_SIZE,
+          onProgress,
+          signal
+        )
+        if (!signal.aborted) employees = result
+      } else {
+        const scope = orgUnitScope()
+        const result = await paginateQuery(
+          AdvancedOrgUnitSearchDocument,
+          { query: text, from, to, ancestor: scope && { ancestor: scope } },
+          PAGE_SIZE,
+          onProgress,
+          signal
+        )
+        if (!signal.aborted) orgUnits = result
+      }
     } catch (err) {
       if (!signal.aborted) {
         $error = { message: err }
@@ -179,6 +231,20 @@
       class="flex flex-wrap items-start gap-4 pb-6"
       on:submit|preventDefault={search}
     >
+      <div class="w-48">
+        <label for="search-type" class="text-sm text-base-content pb-1"
+          >{capital($_("search_in"))}</label
+        >
+        <select
+          id="search-type"
+          bind:value={type}
+          class="select select-bordered w-full h-8 min-h-8 text-base font-normal"
+        >
+          <option value="employee">{capital($_("person"))}</option>
+          <option value="org-unit">{capital($_("organisation"))}</option>
+        </select>
+      </div>
+
       <div class="w-64">
         <label for="search-query" class="text-sm text-base-content pb-1"
           >{capital($_("name"))}</label
@@ -234,15 +300,27 @@
         {capital($_("loading"))} ({pagesLoaded})
       </p>
     {:else if searched}
-      <DetailTable
-        headers={[
-          { title: capital($_("name")), sortPath: "name" },
-          { title: capital($_("organisation_unit")) },
-          { title: capital($_("date.date")) },
-        ]}
-      >
-        <EmployeeResults rows={employees} />
-      </DetailTable>
+      {#if type === "employee"}
+        <DetailTable
+          headers={[
+            { title: capital($_("name")), sortPath: "name" },
+            { title: capital($_("organisation_unit")) },
+            { title: capital($_("date.date")) },
+          ]}
+        >
+          <EmployeeResults rows={employees} />
+        </DetailTable>
+      {:else}
+        <DetailTable
+          headers={[
+            { title: capital($_("name")), sortPath: "name" },
+            { title: capital($_("parent")) },
+            { title: capital($_("date.date")) },
+          ]}
+        >
+          <OrgUnitResults rows={orgUnits} />
+        </DetailTable>
+      {/if}
     {/if}
   </main>
 </div>

@@ -247,6 +247,7 @@
 		"organisation": "Search for organisation",
 		"person": "Search for person"
 	},
+	"search_in": "search in",
 	"select_all": "select all",
 	"select_item": "select {item}",
 	"set_start_date_first": "Set a start date before searching",
