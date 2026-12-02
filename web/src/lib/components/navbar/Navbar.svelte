@@ -18,6 +18,7 @@
   import badgeOutlineRounded from "@iconify/icons-material-symbols/badge-outline-rounded"
   import inventory2OutlineRounded from "@iconify/icons-material-symbols/inventory-2-outline-rounded"
   import searchRounded from "@iconify/icons-material-symbols/search-rounded"
+  import manageSearchRounded from "@iconify/icons-material-symbols/manage-search-rounded"
   import assignmentOutlineRounded from "@iconify/icons-material-symbols/assignment-outline-rounded"
   import book2OutlineRounded from "@iconify/icons-material-symbols/book-2-outline-rounded"
   import codeRounded from "@iconify/icons-material-symbols/code-rounded"
@@ -91,6 +92,16 @@
             icon={homeOutlineRounded}
           />
         </li>
+
+        {#if env.PUBLIC_SHOW_ADVANCED_SEARCH}
+          <li>
+            <NavbarButton
+              title={capital($_("advanced_search"))}
+              href="{base}/search"
+              icon={manageSearchRounded}
+            />
+          </li>
+        {/if}
 
         {#if env.PUBLIC_ONBOARDING_LINK}
           <li>
