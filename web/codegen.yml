@@ -14,6 +14,9 @@ generates:
   src/lib/graphql/types.ts:
     plugins:
       - typescript
+  src/lib/graphql/collectionFields.generated.ts:
+    plugins:
+      - ./codegen/collectionFields.cjs
   src/lib/graphql/dateTimeFields.generated.ts:
     documents:
       - "**/*.{svelte,ts}"
