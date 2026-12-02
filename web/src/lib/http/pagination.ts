@@ -1,4 +1,5 @@
 import { graphQLClient } from "$lib/http/client"
+import type { TypedDocumentNode } from "@graphql-typed-document-node/core"
 
 // Classifies an error thrown during a GraphQL request as safe-to-retry or
 // not. Covers the cases added in #68989: network blips (TypeError from
@@ -14,7 +15,7 @@ export const isRetryableError = (error: any): boolean => {
 }
 
 export const paginateQuery = async (
-  query: string,
+  query: string | TypedDocumentNode<any, any>,
   variableValues: Record<string, any> = {},
   pageSize: number,
   onProgress: (count: number) => void = () => {},
