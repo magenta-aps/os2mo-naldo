@@ -53,6 +53,7 @@
     </g>
   </svg>
   <p class="la-txt">Du er logget ud &hellip;</p>
+  <a href="/">Tilbage til forsiden</a>
 </div>
 
 <style>
