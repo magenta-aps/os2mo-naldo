@@ -14,6 +14,7 @@
     ADMIN = "admin",
     AUDITLOG = "auditlog",
     REPORTS = "reports",
+    SEARCH = "search",
   }
 
   let uuidFromUrl = $page.params.uuid
@@ -72,6 +73,9 @@
 
       case Title.REPORTS:
         return capital($_("report", { values: { n: 2 } }))
+
+      case Title.SEARCH:
+        return capital($_("advanced_search"))
 
       default:
         throw TypeError("Wrong or no title type used")
