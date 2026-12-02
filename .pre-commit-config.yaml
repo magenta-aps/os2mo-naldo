@@ -4,7 +4,7 @@ repos:
     hooks:
       - id: prettier
         files: \.(ts|js|svelte|css|html)$
-        exclude: types\.ts$|query\.generated\.ts$
+        exclude: types\.ts$|\.generated\.ts$
         args: [--config, web/.prettierrc, --write]
         additional_dependencies:
           - prettier@2.8.8
