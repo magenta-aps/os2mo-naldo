@@ -17,6 +17,9 @@ generates:
   src/lib/graphql/collectionFields.generated.ts:
     plugins:
       - ./codegen/collectionFields.cjs
+  src/lib/graphql/policyConditions.generated.ts:
+    plugins:
+      - ./codegen/policyConditions.cjs
   src/lib/graphql/dateTimeFields.generated.ts:
     documents:
       - "**/*.{svelte,ts}"
