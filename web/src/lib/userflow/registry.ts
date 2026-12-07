@@ -12,13 +12,13 @@ import { engagementInfo } from "$lib/stores/engagementInfoStore"
 import { ituserInfo } from "$lib/stores/ituserInfoStore"
 import { managerInfo } from "$lib/stores/managerInfoStore"
 import { stepConfigs, type StepConfig } from "$lib/userflow/stepIds"
-import type { ComponentType } from "svelte"
+import type { Component } from "svelte"
 import { derived, readable, type Readable } from "svelte/store"
 
 // The non-serialisable half of a step. Named because `wiring` below holds
 // exactly this, with the StepConfig half coming from stepConfigs.
 type StepWiring = {
-  component: ComponentType
+  component: Component<any>
   // Props for the component (the generic EntityStep needs its wiring).
   props?: Record<string, unknown>
   // Drives the Stepper's checkmark; undefined until the step is visited.

@@ -3,10 +3,10 @@
   import { capital } from "$lib/utils/helpers"
   import DetailTable from "$lib/components/shared/DetailTable.svelte"
   import { tenses } from "$lib/stores/tenses"
-  import type { ComponentType, SvelteComponent } from "svelte"
+  import type { Component } from "svelte"
 
   export let headers: Header[]
-  export let table: ComponentType<SvelteComponent>
+  export let table: Component<any>
 
   // Specific for admin interface
   export let facetUuid: string | undefined = undefined

@@ -75,13 +75,13 @@ describe("EngagementChecklist", () => {
   })
 
   it("drops the selection of rows a reloaded list no longer has", async () => {
-    const { container, component } = render(EngagementChecklist, {
+    const { container, rerender } = render(EngagementChecklist, {
       props: {
         engagements: [row("a", "A"), row("b", "B")],
         selected: ["a", "b"],
       },
     })
-    await component.$set({ engagements: [row("b", "B"), row("c", "C")] })
+    await rerender({ engagements: [row("b", "B"), row("c", "C")] })
     expect(rowBoxes(container).map((box) => [box.value, box.checked])).toEqual([
       ["b", true],
       ["c", false],
