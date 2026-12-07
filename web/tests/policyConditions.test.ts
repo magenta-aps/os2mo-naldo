@@ -1,6 +1,7 @@
 import {
   readReadCondition,
   readWriteCondition,
+  sharedArgs,
   writeReadCondition,
   writeWriteCondition,
   type ReadCondition,
@@ -187,5 +188,22 @@ describe("conditions simple mode does not write", () => {
     ["a single uuid, not a list", `{"uuids": "${X}"}`],
   ])("leaves a read filter with %s to the advanced editor", (_, cel) => {
     expect(readReadCondition("OrganisationUnit", cel)).toBeUndefined()
+  })
+})
+
+describe("sharedArgs", () => {
+  it("offers the args all of a grant's mutators have, in the same collection", () => {
+    const shared = sharedArgs(["engagement_create", "engagement_update"])
+    expect(shared["input.org_unit"]).toBe("OrganisationUnit")
+    expect(shared["input.person"]).toBe("Employee")
+  })
+
+  it("drops an arg one of them lacks", () => {
+    // A delete names its object by `uuid`, not `input.uuid`
+    expect(sharedArgs(["engagement_update", "engagement_delete"])).toEqual({})
+  })
+
+  it("offers nothing without mutators", () => {
+    expect(sharedArgs([])).toEqual({})
   })
 })

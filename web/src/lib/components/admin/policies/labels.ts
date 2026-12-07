@@ -30,7 +30,8 @@ const LABELS: Record<GroupKey, string> = {
   other: "policies.group_other",
 }
 
-// A collection MO added after these labels is named as MO names it, rather
-// than leaving the page without a name to show
-export const groupLabel = (group: GroupKey, t: Translate) =>
-  LABELS[group] ? t(LABELS[group], { values: { n: 2 } }) : group
+// The plural names the group; one names a single object of its collection. A
+// collection MO added after these labels is named as MO names it, rather than
+// leaving the page without a name to show
+export const groupLabel = (group: GroupKey, t: Translate, n = 2) =>
+  LABELS[group] ? t(LABELS[group], { values: { n } }) : group
