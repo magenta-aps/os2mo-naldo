@@ -262,6 +262,7 @@
 		"no_roles": "no roles, so the policy applies to nobody",
 		"no_shared_args": "the chosen mutators share no sent value a condition can require something of.",
 		"not_shared_arg": "is not sent by all the chosen mutators: remove it, or untick those that lack it.",
+		"options_failed": "the choices could not be loaded.",
 		"paste_uuid": "paste a uuid",
 		"permissions": "permissions",
 		"permissions_help": "choose which fields users of this policy may read and which mutators they may run. Each permission has a condition: true means always, false never, and a filter limits it.",

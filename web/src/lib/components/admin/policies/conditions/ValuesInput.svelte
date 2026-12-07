@@ -1,92 +1,82 @@
 <script lang="ts">
   import { _ } from "svelte-i18n"
+  import { capital } from "$lib/utils/helpers"
   import { createEventDispatcher } from "svelte"
-  import Icon from "@iconify/svelte"
-  import closeRounded from "@iconify/icons-material-symbols/close-rounded"
   import type { FilterField } from "$lib/graphql/policyConditions.generated"
-  import { validate as validateUuid } from "uuid"
+  import type { Picker } from "./pickers"
+  import TextValueInput from "./TextValueInput.svelte"
+  import ListedValues from "./ListedValues.svelte"
+  import UuidValues from "./UuidValues.svelte"
+  import ValueChip from "./ValueChip.svelte"
+  import { nameLabel, selectClass } from "./controls"
 
   export let id: string
-  // The field the values are for; never one holding a filter
+  // Whose filter the field is in
+  export let collection: string
+  // The field the values are for, and its name; never one holding a filter
   export let field: FilterField
+  export let name: string
+  // How to pick the filter's own uuids
+  export let picker: Picker
   export let values: string[]
   export let disabled = false
 
   const dispatch = createEventDispatcher<{ change: string[] }>()
 
-  let draft = ""
-  // Shown once adding a value fails, not while it is typed
-  let rejected = false
-
-  const add = () => {
-    const value = draft.trim()
-    if (!value) return
-    rejected = field.kind === "uuids" && !validateUuid(value)
-    if (rejected) return
-    if (!values.includes(value)) dispatch("change", [...values, value])
-    draft = ""
-  }
+  // The fields that are a property of the objects a picker lists, which can
+  // then be chosen from that list
+  const PROPERTIES = { user_keys: "user_key", name: "name", scope: "scope" } as const
+  $: property =
+    ["class", "facet", "itsystem"].includes(picker.kind) &&
+    Object.hasOwn(PROPERTIES, name)
+      ? PROPERTIES[name as keyof typeof PROPERTIES]
+      : undefined
 </script>
 
+<!-- Values picked on a line of their own above the controls adding more, so
+     neither moves the other -->
 {#if field.kind === "enum"}
   <select
     {id}
-    class="select select-bordered select-sm"
+    class={selectClass}
     value={values[0] ?? ""}
     {disabled}
     on:change={(e) => dispatch("change", [e.currentTarget.value])}
   >
-    <option value="" disabled>{$_("policies.choose_value")}</option>
+    <option value="" disabled>{capital($_("policies.choose_value"))}</option>
     {#each field.values as value (value)}
-      <option {value}>{value}</option>
+      <option {value} title={value}>{nameLabel(value.toLowerCase())}</option>
     {/each}
   </select>
+{:else if field.kind === "uuids"}
+  <UuidValues {id} {collection} {picker} {values} {disabled} on:change />
+{:else if property}
+  <ListedValues {id} {picker} {property} {values} {disabled} on:change />
 {:else}
-  <div class="flex flex-wrap items-center gap-1">
-    {#each values as value (value)}
-      <span class="badge badge-outline gap-1 font-mono" data-value={value}>
-        {value}
-        {#if !disabled}
-          <button
-            type="button"
-            aria-label={$_("policies.remove_value", { values: { value } })}
-            on:click={() =>
+  <div class="flex flex-col gap-2">
+    {#if values.length}
+      <div class="flex flex-wrap items-center gap-1 min-h-8">
+        {#each values as value (value)}
+          <ValueChip
+            {value}
+            {disabled}
+            on:remove={() =>
               dispatch(
                 "change",
                 values.filter((other) => other !== value)
               )}
-          >
-            <Icon icon={closeRounded} width="14" height="14" />
-          </button>
-        {/if}
-      </span>
-    {/each}
+          />
+        {/each}
+      </div>
+    {/if}
     {#if !disabled}
-      <input
+      <TextValueInput
         {id}
-        class="input input-bordered input-sm font-mono {rejected ? 'input-error' : ''}"
-        placeholder={$_(
-          field.kind === "uuids" ? "policies.paste_uuid" : "policies.type_value"
-        )}
-        bind:value={draft}
-        on:input={() => (rejected = false)}
-        on:keydown={(e) => {
-          if (e.key !== "Enter") return
-          e.preventDefault()
-          add()
+        placeholder={capital($_("policies.type_value"))}
+        on:add={(e) => {
+          if (!values.includes(e.detail)) dispatch("change", [...values, e.detail])
         }}
       />
-      <button
-        type="button"
-        class="btn btn-ghost btn-xs"
-        disabled={!draft.trim()}
-        on:click={add}
-      >
-        {$_("policies.add_value")}
-      </button>
     {/if}
   </div>
-  {#if rejected}
-    <span class="text-xs text-error">{$_("policies.invalid_uuid")}</span>
-  {/if}
 {/if}

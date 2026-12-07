@@ -14,9 +14,21 @@ vi.mock("svelte-i18n", () => ({
   ),
 }))
 
+// Picked uuids are named by a lookup in MO, which finds none here
+vi.mock("$lib/http/client", () => ({
+  graphQLClient: () => ({
+    request: async () => ({
+      org_units: { objects: [] },
+      employees: { objects: [] },
+      classes: { objects: [] },
+    }),
+  }),
+}))
+
 import RequirementList from "$lib/components/admin/policies/conditions/RequirementList.svelte"
 import WriteConditionBuilder from "$lib/components/admin/policies/conditions/WriteConditionBuilder.svelte"
 import type { ArgRequirement, Requirement } from "$lib/utils/policyConditions"
+import { nameLabel } from "$lib/components/admin/policies/conditions/controls"
 
 const X = "11111111-1111-1111-1111-111111111111"
 
@@ -43,9 +55,9 @@ describe("RequirementList", () => {
       requirements: [{ field: "facet", requirements: [] }],
     })
     // The nested block's comes first, inside the requirement it belongs to
-    await fireEvent.click(getAllByText("+ policies.add_requirement").at(-1)!)
+    await fireEvent.click(getAllByText("Policies.add_requirement").at(-1)!)
     expect(changes).toEqual([])
-    const adding = container.querySelector(":scope > ul > [data-adding] select")
+    const adding = container.querySelector(":scope > div > ul > [data-adding] select")
     await fireEvent.change(adding as HTMLSelectElement, {
       target: { value: "it_system" },
     })
@@ -61,7 +73,7 @@ describe("RequirementList", () => {
       collection: "Class",
       requirements: [],
     })
-    await fireEvent.click(getByText("+ policies.add_requirement"))
+    await fireEvent.click(getByText("Policies.add_requirement"))
     await fireEvent.click(getByLabelText("Policies.remove_requirement"))
     expect(container.querySelector("[data-adding]")).toBeNull()
     expect(changes).toEqual([])
@@ -72,7 +84,7 @@ describe("RequirementList", () => {
       collection: "Class",
       requirements: [],
     })
-    await fireEvent.click(getByText("+ policies.add_requirement"))
+    await fireEvent.click(getByText("Policies.add_requirement"))
     expect(container.querySelector("[data-adding]")).not.toBeNull()
     await component.$set({ disabled: true })
     expect(container.querySelector("[data-adding]")).toBeNull()
@@ -111,7 +123,7 @@ describe("RequirementList", () => {
     )
     expect(nested).not.toBeNull()
     // The nested block's button comes first
-    await fireEvent.click(getAllByText("+ policies.add_requirement")[0])
+    await fireEvent.click(getAllByText("Policies.add_requirement")[0])
     const adding = nested!.querySelector("[data-adding] select") as HTMLSelectElement
     await fireEvent.change(adding, { target: { value: "uuids" } })
     expect(changes.at(-1)).toEqual([
@@ -152,14 +164,14 @@ describe("RequirementList", () => {
       const input = container.querySelector("input") as HTMLInputElement
       await fireEvent.input(input, { target: { value: "Formand" } })
       // Not while it is typed, only once it is added
-      expect(queryByText("policies.invalid_uuid")).toBeNull()
+      expect(queryByText("Policies.invalid_uuid")).toBeNull()
       await fireEvent.keyDown(input, { key: "Enter" })
-      expect(queryByText("policies.invalid_uuid")).not.toBeNull()
+      expect(queryByText("Policies.invalid_uuid")).not.toBeNull()
       expect(changes).toEqual([])
       // A version 1 uuid, as data imported into MO may have
       const v1 = "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
       await fireEvent.input(input, { target: { value: v1 } })
-      expect(queryByText("policies.invalid_uuid")).toBeNull()
+      expect(queryByText("Policies.invalid_uuid")).toBeNull()
       await fireEvent.keyDown(input, { key: "Enter" })
       expect(changes.at(-1)).toEqual([{ field: "uuids", values: [v1] }])
     })
@@ -201,7 +213,7 @@ describe("RequirementList", () => {
         collection: "File",
         requirements: [],
       })
-      await fireEvent.click(getByText("+ policies.add_requirement"))
+      await fireEvent.click(getByText("Policies.add_requirement"))
       const adding = container.querySelector(
         "[data-adding] select"
       ) as HTMLSelectElement
@@ -265,7 +277,7 @@ describe("WriteConditionBuilder", () => {
       ["engagement_create"],
       [{ path: "input.engagement_type", requirements: [] }]
     )
-    await fireEvent.click(getByText("+ policies.add_sent_value"))
+    await fireEvent.click(getByText("Policies.add_sent_value"))
     expect(changes).toEqual([])
     const adding = container.querySelector("[data-adding] select") as HTMLSelectElement
     const choices = [...adding.options].map((option) => option.value)
@@ -293,5 +305,17 @@ describe("WriteConditionBuilder", () => {
   it("says so when the mutators share no sent value", () => {
     const { container } = renderBuilder(["engagement_update", "engagement_delete"], [])
     expect(container.querySelector("[data-no-shared-args]")).not.toBeNull()
+  })
+})
+
+describe("nameLabel", () => {
+  it.each([
+    ["association_type", "Association type"],
+    ["org_unit_hierarchy", "Org unit hierarchy"],
+    ["uuids", "UUIDs"],
+    ["uuid", "UUID"],
+    ["input.org_unit", "Org unit"],
+  ])("shows %s as %s", (name, label) => {
+    expect(nameLabel(name)).toBe(label)
   })
 })

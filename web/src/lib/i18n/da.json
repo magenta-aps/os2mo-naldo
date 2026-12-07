@@ -262,6 +262,7 @@
 		"no_roles": "ingen roller, så politikken gælder for ingen",
 		"no_shared_args": "de valgte mutatorer har ingen sendt værdi til fælles, som en betingelse kan stille krav til.",
 		"not_shared_arg": "sendes ikke af alle de valgte mutatorer: fjern den, eller fravælg dem, der mangler den.",
+		"options_failed": "valgmulighederne kunne ikke hentes.",
 		"paste_uuid": "indsæt et uuid",
 		"permissions": "rettigheder",
 		"permissions_help": "vælg, hvilke felter brugere af politikken må læse, og hvilke mutatorer de må køre. Hver rettighed har en betingelse: true betyder altid, false aldrig, og et filter afgrænser den.",
