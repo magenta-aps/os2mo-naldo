@@ -70,8 +70,11 @@
   $: writeMutators = new Set(writes.flatMap((g) => g.mutators)).size
 </script>
 
+<!-- DaisyUI isolates a collapse, which would keep a value picker's dropdown
+     list under the form's sticky Save bar whatever its z-index -->
 <details
   class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-sm"
+  style="isolation: auto"
   bind:open
   data-group={group}
 >

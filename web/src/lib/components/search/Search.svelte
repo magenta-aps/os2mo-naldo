@@ -173,6 +173,8 @@
   export let id = `${type}-uuid`
   export let required = false
   export let extra_classes = ""
+  // No label or spacing below, for a search in a line of other controls
+  export let bare = false
   export let disabled = false
   export let errors: string[] = []
   export let info: string | undefined = undefined
@@ -325,11 +327,11 @@
 </script>
 
 <div
-  class="w-full {extra_classes} {action === 'select' ? 'pb-3' : ''}"
+  class="w-full {extra_classes} {action === 'select' && !bare ? 'pb-3' : ''}"
   bind:clientWidth={fieldWidth}
 >
-  <div class={action === "select" ? "pb-1" : ""}>
-    {#if action === "select"}
+  <div class={action === "select" && !bare ? "pb-1" : ""}>
+    {#if action === "select" && !bare}
       <label for="autocomplete" class="text-sm text-base-content pb-1">
         {title ? title : ""}
         {required ? "*" : ""}
