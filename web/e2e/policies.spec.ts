@@ -96,6 +96,8 @@ test("creating a policy sends the picked roles and grants", async ({ page }) => 
   await write.getByLabel("address_create", { exact: true }).check()
   const condition =
     '{"collection": "OrganisationUnit", "filter": {"uuids": [args.input.org_unit]}}'
+  // A new grant opens as always; a condition is typed as CEL
+  await write.getByLabel(/avanceret|advanced/i).check()
   await write.locator("textarea").fill(condition)
 
   await submit(page)
@@ -137,6 +139,7 @@ test("an untouched form is not red, and an invalid one sends nothing", async ({
   await klass.getByRole("button", { name: /læseadgang|read access/i }).click()
   const read = klass.locator('[data-grant="read"]')
   await read.getByLabel("name", { exact: true }).check()
+  await read.getByLabel(/avanceret|advanced/i).check()
   await read.locator("textarea").fill("")
   // Close the group, so the submit has to open it to show the problem
   await klass.locator("summary").click()
@@ -175,7 +178,7 @@ test("a grant of another GraphQL version is marked, and kept unless changed", as
   await blockMutations(page, (variables) => sent.push(variables))
   const policy = fixture({
     write_rules: [
-      { mutator: "employee_update", condition: "false", graphql_version: "VERSION_27" },
+      { mutator: "employee_update", condition: "true", graphql_version: "VERSION_27" },
     ],
   })
   await servePolicy(page, policy)
@@ -188,14 +191,18 @@ test("a grant of another GraphQL version is marked, and kept unless changed", as
   const grant = employee.locator('[data-grant="write"]')
   await expect(grant.locator("[data-version]")).toHaveText("VERSION_27")
   await expect(grant.locator("[data-other-version]")).toBeVisible()
+  // Simple mode builds filters of the editor's version only
+  const onlyWhen = grant.locator('input[value="only_when"]')
+  await expect(onlyWhen).toBeDisabled()
   await grant.getByRole("button", { name: /brug VERSION_29|use VERSION_29/i }).click()
   await expect(grant.locator("[data-version]")).toHaveText("VERSION_29")
   await expect(grant.locator("[data-other-version]")).toHaveCount(0)
+  await expect(onlyWhen).toBeEnabled()
 
   await submit(page)
   expect(sent, "the form must submit").toHaveLength(1)
   expect(sent[0].state.write_rules).toEqual([
-    { mutator: "employee_update", condition: "false", graphql_version: "VERSION_29" },
+    { mutator: "employee_update", condition: "true", graphql_version: "VERSION_29" },
   ])
   // The VERSION_30 read rule was not touched, so it keeps its version
   expect(sent[0].state.read_rules).toEqual(policy.read_rules)
@@ -234,7 +241,8 @@ test("a managed policy can be looked at, not changed", async ({ page }) => {
   const address = group(page, "Address")
   await address.locator("summary").click()
   await expect(address.locator('input[type="checkbox"]').first()).toBeDisabled()
-  await expect(address.locator("textarea").first()).toBeDisabled()
+  // Its conditions are true, so they open as always, with every mode disabled
+  await expect(address.locator('input[type="radio"]').first()).toBeDisabled()
   expect(sent).toEqual([])
   expect(errors).toEqual([])
 })
@@ -338,6 +346,7 @@ test("a typo in a condition is pointed out, but MO decides on save", async ({
   await expect(read.locator("[data-empty-grant]")).toBeVisible()
   await read.getByLabel("name", { exact: true }).check()
   await expect(read.locator("[data-empty-grant]")).toHaveCount(0)
+  await read.getByLabel(/avanceret|advanced/i).check()
   const condition = read.locator("textarea")
   const hint = read.locator("[data-cel-syntax]")
 
@@ -416,5 +425,31 @@ test("copying takes what is on screen, unsaved edits included", async ({ page })
   await expect(page.locator("#name")).toHaveValue(/E2E Probe Policy \((copy|kopi)\)/)
   await expect(page.locator("#description")).toHaveValue("Edited, not saved")
   expect(sent).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test("a condition built in simple mode is sent as its CEL", async ({ page }) => {
+  const errors = trackPageErrors(page)
+  const sent: any[] = []
+  await blockMutations(page, (variables) => sent.push(variables))
+  await page.goto("/admin/policy")
+  await login(page)
+  await page.fill("#name", "Simple probe")
+
+  await addGroup(page, "Class", /^\s*(Classes|Klasser)\s*$/)
+  const klass = group(page, "Class")
+  await klass.getByRole("button", { name: /læseadgang|read access/i }).click()
+  const read = klass.locator('[data-grant="read"]')
+  await read.getByLabel("name", { exact: true }).check()
+  await read.getByLabel(/kun når|only when/i).check()
+  await read.getByRole("button", { name: /tilføj krav|add requirement/i }).click()
+  await read.locator("[data-adding] select").selectOption("user_keys")
+  const value = read.locator('[data-requirement="user_keys"] input')
+  await value.fill("Formand")
+  await value.press("Enter")
+
+  await submit(page)
+  expect(sent).toHaveLength(1)
+  expect(sent[0].state.read_rules[0].condition).toBe('{\n  "user_keys": ["Formand"]\n}')
   expect(errors).toEqual([])
 })

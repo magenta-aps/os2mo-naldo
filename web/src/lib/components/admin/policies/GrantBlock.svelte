@@ -5,13 +5,15 @@
   import Icon from "@iconify/svelte"
   import deleteOutlineRounded from "@iconify/icons-material-symbols/delete-outline-rounded"
   import { GRAPHQL_VERSION_NAME } from "$lib/graphql/version"
-  import CelEditor from "./CelEditor.svelte"
+  import ConditionEditor from "./ConditionEditor.svelte"
 
   export let id: string
   export let kind: "read" | "write"
   export let title: string
   // The collection, when the group heading does not already name it
   export let collection: string | undefined = undefined
+  // A read grant's collection, which its condition filters
+  export let readCollection: string | undefined = undefined
   export let options: string[]
   // Shown greyed and marked; still grantable, as some API clients still read them
   export let deprecated: string[] = []
@@ -88,6 +90,11 @@
                 })
               )}
             {/if}
+            {capital(
+              $_("policies.other_version_simple", {
+                values: { current: GRAPHQL_VERSION_NAME },
+              })
+            )}
           </span>
           {#if !disabled}
             <button
@@ -157,12 +164,16 @@
     </p>
   {/if}
 
-  <CelEditor
-    id="{id}-condition"
+  <ConditionEditor
+    {id}
+    {kind}
+    collection={readCollection}
+    mutators={kind === "write" ? selected : []}
     value={condition}
     on:change={(e) => dispatch("condition", e.detail)}
     missing={missingCondition}
     moError={celError}
+    {version}
     {disabled}
   />
 </div>
