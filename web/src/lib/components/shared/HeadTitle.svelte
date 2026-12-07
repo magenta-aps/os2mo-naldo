@@ -7,18 +7,18 @@
   import { gql } from "graphql-request"
   import { EmployeeDocument, OrgUnitDocument } from "./query.generated"
 
-  enum Title {
-    ORGANISATION = "organisation",
-    EMPLOYEE = "employee",
-    INSIGHTS = "insights",
-    ADMIN = "admin",
-    AUDITLOG = "auditlog",
-    REPORTS = "reports",
-  }
+  const Title = {
+    ORGANISATION: "organisation",
+    EMPLOYEE: "employee",
+    INSIGHTS: "insights",
+    ADMIN: "admin",
+    AUDITLOG: "auditlog",
+    REPORTS: "reports",
+  } as const
 
   let uuidFromUrl = $page.params.uuid
 
-  type TitleType = `${Title}`
+  type TitleType = (typeof Title)[keyof typeof Title]
   export let type: TitleType
 
   gql`

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ComponentType } from "svelte"
+  import type { Component } from "svelte"
   import { step } from "$lib/stores/stepStore"
   import Error from "$lib/components/alerts/Error.svelte"
   import OnboardingFormButtons from "$lib/components/userflow/OnboardingFormButtons.svelte"
@@ -16,7 +16,7 @@
   }
 
   // Generic multi-instance wizard step: one shared field group per tab.
-  export let fields: ComponentType
+  export let fields: Component<any>
   // The step's items store (engagementInfo, ituserInfo, ...).
   export let store: ItemsStore
   // i18n key for the tab labels; also prefixes DOM ids per tab instance.

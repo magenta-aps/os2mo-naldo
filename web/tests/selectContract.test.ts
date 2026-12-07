@@ -55,10 +55,10 @@ describe("Select prefill survival", () => {
   })
 
   it("keeps the selection when the loaded options contain its uuid", async () => {
-    const { container, component } = render(Select, {
+    const { container, rerender } = render(Select, {
       props: { id: "subject", iterable: undefined, startValue: OPTIONS[0] },
     })
-    component.$set({ iterable: [...OPTIONS.map((o) => ({ ...o }))] })
+    rerender({ iterable: [...OPTIONS.map((o) => ({ ...o }))] })
     await new Promise((r) => setTimeout(r, 50))
     expect(hidden(container)?.value).toBe("a-1")
   })

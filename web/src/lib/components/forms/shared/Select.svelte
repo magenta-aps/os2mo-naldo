@@ -43,8 +43,12 @@
   }
   afterUpdate(() => {
     // Workaround for when a select updates and the selected item should no longer be an option.
+    // Blanks the name once: Svelte 5 counts every write as a change, so blanking
+    // an already blank name re-runs this hook without end and starves the
+    // timeout above that clears the value.
     if (
       value?.uuid &&
+      value.name !== "" &&
       iterable &&
       !iterable?.some((item) => item.uuid === value?.uuid)
     ) {
