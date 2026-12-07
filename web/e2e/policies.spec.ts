@@ -96,6 +96,8 @@ test("creating a policy sends the picked roles and grants", async ({ page }) => 
   await write.getByLabel("address_create", { exact: true }).check()
   const condition =
     '{"collection": "OrganisationUnit", "filter": {"uuids": [args.input.org_unit]}}'
+  // A new grant opens as always; a condition is typed as CEL
+  await write.getByLabel(/avanceret|advanced/i).check()
   await write.locator("textarea").fill(condition)
 
   await submit(page)
@@ -137,6 +139,7 @@ test("an untouched form is not red, and an invalid one sends nothing", async ({
   await klass.getByRole("button", { name: /læseadgang|read access/i }).click()
   const read = klass.locator('[data-grant="read"]')
   await read.getByLabel("name", { exact: true }).check()
+  await read.getByLabel(/avanceret|advanced/i).check()
   await read.locator("textarea").fill("")
   // Close the group, so the submit has to open it to show the problem
   await klass.locator("summary").click()
@@ -199,7 +202,8 @@ test("a managed policy can be looked at, not changed", async ({ page }) => {
   const address = group(page, "Address")
   await address.locator("summary").click()
   await expect(address.locator('input[type="checkbox"]').first()).toBeDisabled()
-  await expect(address.locator("textarea").first()).toBeDisabled()
+  // Its conditions are true, so they open as always, with every mode disabled
+  await expect(address.locator('input[type="radio"]').first()).toBeDisabled()
   expect(sent).toEqual([])
   expect(errors).toEqual([])
 })
@@ -302,6 +306,7 @@ test("a typo in a condition is pointed out, but MO decides on save", async ({
   await expect(read.locator("[data-empty-grant]")).toBeVisible()
   await read.getByLabel("name", { exact: true }).check()
   await expect(read.locator("[data-empty-grant]")).toHaveCount(0)
+  await read.getByLabel(/avanceret|advanced/i).check()
   const condition = read.locator("textarea")
   const hint = read.locator("[data-cel-syntax]")
 
@@ -380,5 +385,31 @@ test("copying takes what is on screen, unsaved edits included", async ({ page })
   await expect(page.locator("#name")).toHaveValue(/E2E Probe Policy \((copy|kopi)\)/)
   await expect(page.locator("#description")).toHaveValue("Edited, not saved")
   expect(sent).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test("a condition built in simple mode is sent as its CEL", async ({ page }) => {
+  const errors = trackPageErrors(page)
+  const sent: any[] = []
+  await blockMutations(page, (variables) => sent.push(variables))
+  await page.goto("/admin/policy")
+  await login(page)
+  await page.fill("#name", "Simple probe")
+
+  await addGroup(page, "Class", /^\s*(Classes|Klasser)\s*$/)
+  const klass = group(page, "Class")
+  await klass.getByRole("button", { name: /læseadgang|read access/i }).click()
+  const read = klass.locator('[data-grant="read"]')
+  await read.getByLabel("name", { exact: true }).check()
+  await read.getByLabel(/kun når|only when/i).check()
+  await read.getByRole("button", { name: /tilføj krav|add requirement/i }).click()
+  await read.locator("[data-adding] select").selectOption("user_keys")
+  const value = read.locator('[data-requirement="user_keys"] input')
+  await value.fill("Formand")
+  await value.press("Enter")
+
+  await submit(page)
+  expect(sent).toHaveLength(1)
+  expect(sent[0].state.read_rules[0].condition).toBe('{\n  "user_keys": ["Formand"]\n}')
   expect(errors).toEqual([])
 })

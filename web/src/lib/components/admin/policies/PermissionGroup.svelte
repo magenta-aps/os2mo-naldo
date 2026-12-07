@@ -119,6 +119,7 @@
           kind="read"
           title={capital($_("fields"))}
           collection={isCollection ? undefined : grant.collection}
+          readCollection={grant.collection}
           options={fieldOptions(grant.fields)}
           deprecated={known.deprecated}
           selected={grant.fields}
