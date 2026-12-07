@@ -72,6 +72,19 @@ const requirementExpr = (collection: string, requirement: Requirement): Expr => 
   return { list: requirement.values.map((value) => ({ literal: value })) }
 }
 
+// The args a condition can require something of in a write grant: the mutators
+// of a grant share one condition, so only args all of them have, each in the
+// same collection
+export const sharedArgs = (mutators: string[]): Record<string, string> => {
+  const [first, ...rest] = mutators
+  if (!first) return {}
+  return Object.fromEntries(
+    Object.entries(mutatorArgs[first] ?? {}).filter(([path, collection]) =>
+      rest.every((mutator) => mutatorArgs[mutator]?.[path] === collection)
+    )
+  )
+}
+
 export const writeReadCondition = (
   collection: string,
   condition: ReadCondition
