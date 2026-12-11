@@ -169,12 +169,25 @@
           extraClasses="my-5"
         />
       {:else if activeItem === OrgTab.RELATED_UNIT}
-        <Button
-          type="button"
-          title={capital($_("manage_connections"))}
-          href="{base}/connections/{$page.params.uuid}"
-          extraClasses="my-5"
-        />
+        <div class="flex gap-4">
+          <Button
+            type="button"
+            title={capital(
+              $_("create_item", {
+                values: { item: $_("related_unit", { values: { n: 1 } }) },
+              })
+            )}
+            href="{base}/organisation/{$page.params.uuid}/create/related_unit"
+            extraClasses="my-5"
+          />
+          <Button
+            type="button"
+            title={capital($_("manage_connections"))}
+            href="{base}/connections/{$page.params.uuid}"
+            outline={true}
+            extraClasses="my-5"
+          />
+        </div>
       {:else}
         <Button
           type="button"

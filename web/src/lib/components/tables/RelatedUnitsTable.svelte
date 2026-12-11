@@ -12,9 +12,11 @@
   import { sortData } from "$lib/utils/sorting"
   import Icon from "@iconify/svelte"
   import historyRounded from "@iconify/icons-material-symbols/history-rounded"
+  import editSquareOutlineRounded from "@iconify/icons-material-symbols/edit-square-outline-rounded"
+  import cancelOutlineRounded from "@iconify/icons-material-symbols/cancel-outline-rounded"
   import { tenseFilter, tenseToValidity } from "$lib/utils/tenses"
   import { updateGlobalNavigation } from "$lib/stores/navigation"
-  import { findClosestValidity } from "$lib/utils/validities"
+  import { findClosestValidity, formatQueryDates } from "$lib/utils/validities"
 
   type RelatedValidity =
     RelatedUnitsQuery["related_units"]["objects"][0]["validities"][0]
@@ -141,6 +143,16 @@
       <td class="flex p-4 gap-2 justify-end">
         <a href={`${base}/auditlog/${related_unit.uuid}`}>
           <Icon icon={historyRounded} width="25" height="25" />
+        </a>
+        <a
+          href="{base}/organisation/{uuid}/edit/related_unit/{related_unit.uuid}{formatQueryDates(
+            related_unit.validity
+          )}"
+        >
+          <Icon icon={editSquareOutlineRounded} width="25" height="25" />
+        </a>
+        <a href="{base}/organisation/{uuid}/terminate/related_unit/{related_unit.uuid}">
+          <Icon icon={cancelOutlineRounded} width="25" height="25" />
         </a>
       </td>
     </tr>
