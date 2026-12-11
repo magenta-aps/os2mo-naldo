@@ -54,6 +54,17 @@ export const getMinMaxValidities = (
   }
 }
 
+// A relation between two objects can outlive neither, so its end is the earlier
+// of the two. `null`/`undefined` is open-ended and so never the earlier one.
+export const earlierEnd = (
+  a: Temporal.ZonedDateTime | null | undefined,
+  b: Temporal.ZonedDateTime | null | undefined
+): Temporal.ZonedDateTime | null | undefined => {
+  if (!a) return b
+  if (!b) return a
+  return compare(a, b) <= 0 ? a : b
+}
+
 export const formatQueryDates = (validity: Validity | OpenValidity): string => {
   const formattedFrom = validity.from
     ? `from=${encodeURIComponent(toMO(validity.from))}`
