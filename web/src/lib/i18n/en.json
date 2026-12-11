@@ -225,6 +225,7 @@
 	"primary": "primary",
 	"quick_actions": "Quick actions",
 	"related_unit": "{n, plural, =0 {the related unit} one {related unit} other {related units}}",
+	"related_unit_end_capped": "the end date is shortened automatically if either unit ends earlier",
 	"rename": "rename",
 	"report": "{n, plural, one {report} other {reports}}",
 	"request_id": "request id",

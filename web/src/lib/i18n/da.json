@@ -225,6 +225,7 @@
 	"primary": "primær",
 	"quick_actions": "Hurtige handlinger",
 	"related_unit": "{n, plural, =0 {den relaterede enhed} one {relateret enhed} other {relaterede enheder}}",
+	"related_unit_end_capped": "slutdatoen afkortes automatisk, hvis en af de to enheder ophører tidligere",
 	"rename": "omdøb",
 	"report": "{n, plural, one {rapport} other {rapporter}}",
 	"request_id": "forespørgsels-id",
