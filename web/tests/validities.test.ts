@@ -1,11 +1,14 @@
 import {
   clampDateToValidity,
+  earlierEnd,
   filterValiditiesInRange,
   findClosestValidity,
   findClosestValidityWithin,
   findValidityAt,
   formatQueryDates,
   getMinMaxValidities,
+  laterStart,
+  relationBounds,
   mergeSameNameValidities,
 } from "$lib/utils/validities"
 import { describe, expect, it } from "vitest"
@@ -218,6 +221,103 @@ describe("getMinMaxValidities", () => {
       dated("2021-01-01", "2024-05-01"),
     ])
     expect(to).toBeUndefined()
+  })
+})
+
+describe("earlierEnd", () => {
+  const early = midnight("2021-01-01")
+  const late = midnight("2024-05-01")
+
+  it("takes the earlier of two ends, either way round", () => {
+    expect(earlierEnd(early, late)).toBe(early)
+    expect(earlierEnd(late, early)).toBe(early)
+  })
+
+  it("lets a real end win over an open one", () => {
+    expect(earlierEnd(null, late)).toBe(late)
+    expect(earlierEnd(late, null)).toBe(late)
+  })
+
+  it("stays open when both ends are open", () => {
+    expect(earlierEnd(null, null)).toBeNull()
+  })
+
+  it("keeps a shared end", () => {
+    expect(earlierEnd(early, midnight("2021-01-01"))).toBe(early)
+  })
+})
+
+describe("laterStart", () => {
+  const early = midnight("2021-01-01")
+  const late = midnight("2024-05-01")
+
+  it("takes the later of two starts, either way round", () => {
+    expect(laterStart(early, late)).toBe(late)
+    expect(laterStart(late, early)).toBe(late)
+  })
+
+  it("lets a real start win over an unbounded one", () => {
+    expect(laterStart(null, early)).toBe(early)
+    expect(laterStart(early, null)).toBe(early)
+  })
+
+  it("stays unbounded when both starts are", () => {
+    expect(laterStart(null, null)).toBeNull()
+  })
+
+  it("keeps a shared start", () => {
+    expect(laterStart(early, midnight("2021-01-01"))).toBe(early)
+  })
+})
+
+describe("relationBounds", () => {
+  const ORIGIN = "origin-uuid"
+  const RELATED = "related-uuid"
+  const slice = (uuid: string, from: string, to: string | null) => ({
+    uuid,
+    ...dated(from, to),
+  })
+
+  it("starts with the later unit and ends with the first to end", () => {
+    const { from, to } = relationBounds(
+      [
+        slice(ORIGIN, "2020-01-01", "2030-01-01"),
+        slice(RELATED, "2024-05-01", "2027-03-31"),
+      ],
+      ORIGIN
+    )
+    expect(from?.toString()).toBe(midnight("2024-05-01").toString())
+    expect(to?.toString()).toBe(midnight("2027-03-31").toString())
+  })
+
+  it("takes a unit's widest span across its slices", () => {
+    const { from, to } = relationBounds(
+      [
+        slice(ORIGIN, "2020-01-01", "2022-01-01"),
+        slice(ORIGIN, "2022-01-01", "2030-01-01"),
+        slice(RELATED, "2019-01-01", "2027-03-31"),
+      ],
+      ORIGIN
+    )
+    expect(from?.toString()).toBe(midnight("2020-01-01").toString())
+    expect(to?.toString()).toBe(midnight("2027-03-31").toString())
+  })
+
+  it("is open at an end neither unit bounds", () => {
+    const { to } = relationBounds(
+      [slice(ORIGIN, "2020-01-01", null), slice(RELATED, "2024-05-01", null)],
+      ORIGIN
+    )
+    expect(to).toBeNull()
+  })
+
+  it("bounds by the origin alone when the counterpart is unresolvable", () => {
+    const { from, to } = relationBounds(
+      [slice(ORIGIN, "2020-01-01", "2030-01-01")],
+      ORIGIN
+    )
+    expect(from?.toString()).toBe(midnight("2020-01-01").toString())
+    expect(to?.toString()).toBe(midnight("2030-01-01").toString())
   })
 })
 

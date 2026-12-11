@@ -54,6 +54,22 @@ export const getMinMaxValidities = (
   }
 }
 
+// A relation between two objects outlives neither, so it ends when the first of
+// them does. `null` is an open end, which is never the earlier one.
+//
+// Both ends must be *known*. An end that failed to load, or belongs to an object
+// we never resolved, is not an open end, and `getMinMaxValidities` reports both
+// as `undefined`, so callers decide what an unknown end means to them instead of
+// having it silently read here as "no end".
+export const earlierEnd = (
+  a: Temporal.ZonedDateTime | null,
+  b: Temporal.ZonedDateTime | null
+): Temporal.ZonedDateTime | null => {
+  if (!a) return b
+  if (!b) return a
+  return compare(a, b) <= 0 ? a : b
+}
+
 export const formatQueryDates = (validity: Validity | OpenValidity): string => {
   const formattedFrom = validity.from
     ? `from=${encodeURIComponent(toMO(validity.from))}`
@@ -78,6 +94,45 @@ export const isLaterEnd = (
   original: Temporal.ZonedDateTime | null | undefined
 ): boolean => {
   return to ? !!original && compare(to, original) > 0 : !!original
+}
+
+// The mirror of `earlierEnd`: a relation starts once both objects exist, so it
+// begins when the last of them does. `null` is an unbounded start, which is
+// never the later one.
+//
+// Both starts must be known, for the reason `earlierEnd` gives.
+export const laterStart = (
+  a: Temporal.ZonedDateTime | null,
+  b: Temporal.ZonedDateTime | null
+): Temporal.ZonedDateTime | null => {
+  if (!a) return b
+  if (!b) return a
+  return compare(a, b) >= 0 ? a : b
+}
+
+// The bounds a relation between two org units has to stay inside: it starts once
+// both exist and ends when the first of them does. `orgUnits` is every temporal
+// slice of both sides, the way the related_unit queries return them.
+//
+// A side with no slices at all is a unit we could not resolve (one terminated
+// out of band while still related, which RelatedUnitsTable documents), so its
+// bound is unknown rather than absent. Bound by the side we do know and leave
+// the rest to the backend: refusing to bound the form would stand between the
+// user and the relation they need to fix.
+export const relationBounds = (
+  orgUnits: (HasValidity & { uuid: string })[],
+  originUuid: string
+): ValidityBounds => {
+  const sideOf = (isOrigin: boolean) => {
+    const slices = orgUnits.filter((unit) => (unit.uuid === originUuid) === isOrigin)
+    return slices.length ? getMinMaxValidities(slices) : undefined
+  }
+  const origin = sideOf(true)
+  const related = sideOf(false)
+  return {
+    from: laterStart(origin?.from ?? null, related?.from ?? null),
+    to: earlierEnd(origin?.to ?? null, related?.to ?? null),
+  }
 }
 
 // Clamp a date into a validity range, so a lookup on a referenced object
