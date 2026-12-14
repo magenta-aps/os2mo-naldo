@@ -172,6 +172,7 @@ export const EDIT_SIDES: Record<
   leave: { collection: "leaves", sides: ["person"] },
   kle: { collection: "kles", sides: ["unit"] },
   owner: { collection: "owners", sides: ["unit"] },
+  related_unit: { collection: "related_units", sides: ["unit"] },
 }
 
 let editTargets: Promise<EditTargets> | undefined

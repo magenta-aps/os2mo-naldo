@@ -181,6 +181,32 @@ const moGraphql = async (token, query, variables) => {
   const person = engagement.validities[0].person[0].uuid
   const unit = engagement.validities[0].org_unit[0].uuid
 
+  // A relation joins two distinct units, so the fixture unit cannot be both
+  // sides of it. Reuse any other unit before adding one.
+  let counterpartUnit = (
+    await moGraphql(token, "{ org_units(limit: 5) { objects { uuid } } }")
+  ).org_units.objects
+    .map((o) => o.uuid)
+    .find((uuid) => uuid !== unit)
+  if (!counterpartUnit) {
+    counterpartUnit = (
+      await moGraphql(
+        token,
+        "mutation ($input: OrganisationUnitCreateInput!) { org_unit_create(input: $input) { uuid } }",
+        {
+          input: {
+            name: "Seedby Lønorganisation",
+            user_key: "seedby-loen",
+            parent: rootUnit,
+            org_unit_type: classFor.org_unit_type,
+            validity: { from: "1900-01-01" },
+          },
+        }
+      )
+    ).org_unit_create.uuid
+    console.log("created counterpart org unit")
+  }
+
   let itsystem = (
     await moGraphql(token, "{ itsystems(limit: 1) { objects { uuid } } }")
   ).itsystems.objects[0]?.uuid
@@ -374,6 +400,13 @@ const moGraphql = async (token, query, variables) => {
       mutation: "owner_create",
       inputType: "OwnerCreateInput",
       input: { org_unit: unit, owner: person, validity: VALIDITY },
+    },
+    {
+      label: "related unit",
+      present: onUnit("related_units"),
+      mutation: "related_unit_create",
+      inputType: "RelatedUnitCreateInput",
+      input: { org_unit_a: unit, org_unit_b: counterpartUnit, validity: VALIDITY },
     },
   ]
 

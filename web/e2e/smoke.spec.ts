@@ -55,6 +55,8 @@ const ROUTES: Record<string, (f: Fixture, t: EditTargets) => string | null> = {
     `/organisation/${fixture.unit}/create/association`,
   "org create kle": (fixture) => `/organisation/${fixture.unit}/create/kle`,
   "org create unit": (fixture) => `/organisation/${fixture.unit}/create/unit`,
+  "org create related_unit": (fixture) =>
+    `/organisation/${fixture.unit}/create/related_unit`,
   "employee edit engagement": (fixture) =>
     `/employee/${fixture.person}/edit/engagement/${fixture.engagement}?from=${fixture.from}`,
   "org edit engagement": (fixture) =>
