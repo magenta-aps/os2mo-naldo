@@ -2,7 +2,7 @@
   import { _ } from "svelte-i18n"
   import "$lib/global.css"
   import { base } from "$app/paths"
-  import { isAdmin, isAuth } from "$lib/stores/auth"
+  import { isAuth } from "$lib/stores/auth"
   import { logoutKeycloak, keycloak } from "$lib/auth/keycloak"
   import NavbarButton from "$lib/components/navbar/NavbarButton.svelte"
   import NavbarThemeToggle from "$lib/components/navbar/NavbarThemeToggle.svelte"
@@ -102,25 +102,23 @@
           </li>
         {/if}
 
-        {#if $isAdmin}
-          {#if env.PUBLIC_SHOW_ADMIN_PANEL}
-            <li>
-              <NavbarButton
-                title={capital($_("administration"))}
-                href="{base}/admin/facet/"
-                icon={inventory2OutlineRounded}
-              />
-            </li>
-          {/if}
-          {#if env.PUBLIC_SHOW_INSIGHTS}
-            <li>
-              <NavbarButton
-                title={capital($_("insights"))}
-                href="{base}/insights"
-                icon={searchRounded}
-              />
-            </li>
-          {/if}
+        {#if env.PUBLIC_SHOW_ADMIN_PANEL}
+          <li>
+            <NavbarButton
+              title={capital($_("administration"))}
+              href="{base}/admin/facet/"
+              icon={inventory2OutlineRounded}
+            />
+          </li>
+        {/if}
+        {#if env.PUBLIC_SHOW_INSIGHTS}
+          <li>
+            <NavbarButton
+              title={capital($_("insights"))}
+              href="{base}/insights"
+              icon={searchRounded}
+            />
+          </li>
         {/if}
 
         <li>
