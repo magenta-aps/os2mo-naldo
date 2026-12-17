@@ -17,14 +17,19 @@
   export let spinner: boolean = false
   export let extraClasses: string = ""
   export let info: string | undefined = undefined
+  // For destructive actions, such as deleting
+  export let danger = false
+
+  $: colour = danger ? "btn-error" : "btn-primary"
+  $: solidText = danger ? "text-error-content" : "text-primary-content"
 </script>
 
 {#if href}
   <a
     {href}
-    class="btn btn-sm btn-primary {outline
+    class="btn btn-sm {colour} {outline
       ? 'btn-outline'
-      : 'text-primary-content'} rounded-sm normal-case font-normal hover:no-underline {extraClasses}"
+      : solidText} rounded-sm normal-case font-normal hover:no-underline {extraClasses}"
   >
     {#if icon}
       <Icon {icon} {width} {height} />
@@ -40,9 +45,9 @@
   >
     <button
       {type}
-      class="btn btn-sm btn-primary {outline
+      class="btn btn-sm {colour} {outline
         ? 'btn-outline'
-        : 'text-primary-content'} rounded-sm normal-case font-normal {extraClasses}"
+        : solidText} rounded-sm normal-case font-normal {extraClasses}"
       on:click
       {disabled}
     >
