@@ -92,6 +92,7 @@
 			"role": "role",
 			"role_type": "role type",
 			"time_planning": "time planning",
+			"title": "job title",
 			"trade_union": "trade union",
 			"visibility": "visibility"
 		},
@@ -118,6 +119,7 @@
 			"role": "A Role indicates the rights an MO user can have in MO. These should not be changed. If you want to expand your roles, please contact support@magenta.dk.",
 			"role_type": "Not currently used in MO, but exists. A role type defines a relationship between a person and an organizational unit. It is a function that is neither an Engagement nor an Affiliation and needs specification depending on the individual organization’s needs.",
 			"time_planning": "Time registration is currently used only by organizations that use the SD Payroll system. Nothing should be changed or added without prior agreement, see support@magenta.dk.",
+			"title": "The employee's job title.",
 			"trade_union": "This description hasn't been translated yet.",
 			"visibility": "Indicates whether an address should be kept internal within MO, can be displayed internally to own systems, such as an intranet, or can be displayed publicly, such as on the internet. Note that the integrations that retrieve data from MO and display it in other systems must embed this semantics to comply with it. Changes to existing visibilities and additions of new ones should be agreed upon, see support@magenta.dk."
 		}
@@ -151,6 +153,7 @@
 	"job_code": "job code",
 	"job_function": "{n, plural, =0 {the job function} one {job function} other {job functions}}",
 	"job_function_bvn": "user-facing job function",
+	"job_title": "job title",
 	"kle": "{n, plural, =0 {the KLE-tagging} one {KLE-tagging} other {KLE-taggings}}",
 	"kle_aspect": "KLE aspect",
 	"kle_aspects": "KLE aspects",

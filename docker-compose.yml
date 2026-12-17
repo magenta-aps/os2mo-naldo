@@ -48,6 +48,8 @@ services:
       PUBLIC_SHOW_EXTENSION_1: "false"
       # Department code
       PUBLIC_SHOW_EXTENSION_4: "false"
+      # Adds the engagement title to engagement forms and tables
+      PUBLIC_SHOW_ENGAGEMENT_TITLE: "true"
       PUBLIC_SHOW_ITUSER_CONNECTIONS: "true"
       PUBLIC_ENABLE_CONFEDERATIONS: "true"
       PUBLIC_ENABLE_CLASS_TERMINATION: "true"

@@ -92,6 +92,7 @@
 			"role": "rolle",
 			"role_type": "rolletype",
 			"time_planning": "tidsregistrering",
+			"title": "jobtitel",
 			"trade_union": "faglig organisation",
 			"visibility": "synlighed"
 		},
@@ -118,6 +119,7 @@
 			"role": "En Rolle angiver, hvilke rettigheder, en MO-bruger kan have i MO. Man bør ikke ændre i dem her. Hvis man vil have udvidet sine roller, kontakt da support@magenta.dk.",
 			"role_type": "Benyttes ikke pt. i MO, men findes. En Rolletype definerer et forhold mellem en person og en organisatorisk enhed. Der er tale om en funktion, som hverken er et Engagement eller en Tilknytning og som har behov for udspecificering afhængigt af den enkelte organisations behov.",
 			"time_planning": "Tidsregistrering benyttes pt. kun af organisationer, der benytter lønsystemet SD-Løn. Der bør ikke ændres eller tilføjes noget uden forudgående aftale, jf. support@magenta.dk.",
+			"title": "Medarbejderens jobtitel.",
 			"trade_union": "Denne beskrivelse er ikke blevet oversat endnu.",
 			"visibility": "Angiver, hvorvidt en adresse skal beholdes internt i MO, må udstilles internt til egne systemer, fx et intranet, eller om den må udstilles offentligt, fx på internettet. Bemærk, at de integrationer, som henter data fra MO og udstiller dem i andre systemer, skal have indlejret denne semantik, før de overholder den. Ændringer til eksisterende synligheder og tilføjelser af nye bør aftales, jf. support@magenta.dk."
 		}
@@ -151,6 +153,7 @@
 	"job_code": "stillingskode",
 	"job_function": "{n, plural, =0 {stillingsbetegnelsen} one {stillingsbetegnelse} other {stillingsbetegnelser}}",
 	"job_function_bvn": "brugervendt stillingsbetegnelse",
+	"job_title": "jobtitel",
 	"kle": "KLE-opmærkning",
 	"kle_aspect": "KLE aspekt",
 	"kle_aspects": "KLE aspekter",
