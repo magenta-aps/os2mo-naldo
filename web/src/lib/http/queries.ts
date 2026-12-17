@@ -381,6 +381,12 @@ gql`
                 name
               }
             }
+            job_title: title {
+              uuid
+              current {
+                name
+              }
+            }
             engagement__person_response: person_response {
               uuid
               current {
