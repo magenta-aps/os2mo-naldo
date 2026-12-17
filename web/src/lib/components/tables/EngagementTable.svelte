@@ -53,6 +53,7 @@
   // TODO: When https://redmine.magenta.dk/issues/62968 is fixed, add date-filters to classes
   gql`
     query Engagements(
+      $showTitle: Boolean!
       $employee: EmployeeFilter
       $org_unit: OrganisationUnitFilter
       $fromDate: DateTime
@@ -92,6 +93,12 @@
             }
             extension_1
             extension_4
+            title @include(if: $showTitle) {
+              uuid
+              current(at: $fromDate) {
+                name
+              }
+            }
             engagement_type_response {
               uuid
               current(at: $fromDate) {
@@ -286,6 +293,7 @@
 
   $: dataPromise = Promise.all([
     graphQLClient().request(EngagementsDocument, {
+      showTitle: env.PUBLIC_SHOW_ENGAGEMENT_TITLE,
       // The filter for the other page is left out, as a unit filter without
       // uuids matches every unit.
       org_unit: isOrg ? { uuids: [uuid] } : undefined,
@@ -410,6 +418,9 @@
         <td class="text-sm p-4"
           >{engagement.extension_1 ? engagement.extension_1 : ""}</td
         >
+      {/if}
+      {#if env.PUBLIC_SHOW_ENGAGEMENT_TITLE}
+        <td class="text-sm p-4">{engagement.title?.current?.name ?? ""}</td>
       {/if}
       <td class="text-sm p-4">{engagement.engagement_type_response?.current?.name}</td>
       {#if env.PUBLIC_SHOW_ITUSER_CONNECTIONS}

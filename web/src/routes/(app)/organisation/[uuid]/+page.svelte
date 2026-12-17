@@ -257,6 +257,9 @@
               ? "extension_1"
               : "job_function_response.current.name",
           },
+          ...(env.PUBLIC_SHOW_ENGAGEMENT_TITLE
+            ? [{ title: capital($_("job_title")), sortPath: "title.current.name" }]
+            : []),
           {
             title: capital($_("engagement_type")),
             sortPath: "engagement_type_response.current.name",
