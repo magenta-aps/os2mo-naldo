@@ -28,6 +28,7 @@ describe("normalizeEngagement", () => {
         primary_response: { current: { name: "Primær" } },
         extension_1: "Skoleleder",
         extension_4: "42",
+        title: { uuid: "t-1", current: { name: "Udvikler" } },
         explicit_manager: { uuid: "m-1" },
       })
     )
@@ -40,6 +41,7 @@ describe("normalizeEngagement", () => {
       primary: "Primær",
       extension_1: "Skoleleder",
       extension_4: "42",
+      title: "t-1",
       explicit_manager: "m-1",
     })
   })
@@ -63,6 +65,7 @@ describe("normalizeEngagement", () => {
       primary: "",
       extension_1: "",
       extension_4: "",
+      title: null,
       explicit_manager: null,
     })
   })

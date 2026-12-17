@@ -38,6 +38,7 @@
 
   gql`
     query Engagement(
+      $showTitle: Boolean!
       $uuid: [UUID!]
       $fromDate: DateTime
       $toDate: DateTime
@@ -78,6 +79,12 @@
             }
             extension_1
             extension_4
+            title @include(if: $showTitle) {
+              uuid
+              current(at: $currentDate) {
+                name
+              }
+            }
             explicit_manager {
               uuid
               validities(start: null, end: null) {
@@ -130,6 +137,7 @@
   }
   let explicitManager: ClassValue | undefined
   let explicitManagerIncomplete = false
+  let title: ClassValue | undefined
 
   const fromDate = field<Temporal.ZonedDateTime | null | undefined>("from", undefined, [
     required(),
@@ -213,7 +221,12 @@
         {
           currentDate: at,
           orgUuid: selectedOrgUnit?.uuid,
-          facetUserKeys: ["engagement_type", "engagement_job_function", "primary_type"],
+          facetUserKeys: [
+            "engagement_type",
+            "engagement_job_function",
+            "primary_type",
+            ...(env.PUBLIC_SHOW_ENGAGEMENT_TITLE ? ["title"] : []),
+          ],
         },
         signal
       )
@@ -223,6 +236,7 @@
   // Created in the script (not inline in the {#await} tag) so the result can
   // be captured below without a side effect in the template.
   const engagementPromise = graphQLClient().request(EngagementDocument, {
+    showTitle: env.PUBLIC_SHOW_ENGAGEMENT_TITLE,
     uuid: $page.params.engagement,
     fromDate: $page.url.searchParams.get("from"),
     toDate: $page.url.searchParams.get("to"),
@@ -249,6 +263,8 @@
       $userKey.value !== initialEngagement.user_key ||
       $primary.value !== initialEngagement.primary ||
       (explicitManager?.uuid ?? null) !== initialEngagement.explicit_manager ||
+      (env.PUBLIC_SHOW_ENGAGEMENT_TITLE &&
+        (title?.uuid ?? null) !== initialEngagement.title) ||
       $extension1.value !== initialEngagement.extension_1 ||
       $extension4.value !== initialEngagement.extension_4
 
@@ -381,6 +397,25 @@
               required={true}
             />
           </div>
+          {#if env.PUBLIC_SHOW_ENGAGEMENT_TITLE}
+            <div class="flex flex-row gap-6">
+              <Select
+                title={capital($_("job_title"))}
+                id="title"
+                bind:value={title}
+                startValue={engagement.title
+                  ? {
+                      uuid: engagement.title.uuid,
+                      name: engagement.title.current?.name ?? engagement.title.uuid,
+                    }
+                  : undefined}
+                iterable={filterClassesByFacetUserKey($facets.data, "title")}
+                disabled={!startDate || $facets.error}
+                extra_classes="basis-full"
+                isClearable={true}
+              />
+            </div>
+          {/if}
           {#if env.PUBLIC_SHOW_EXTENSION_1 || env.PUBLIC_SHOW_EXTENSION_4}
             <div class="flex flex-row gap-6">
               {#if env.PUBLIC_SHOW_EXTENSION_1}

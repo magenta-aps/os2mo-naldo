@@ -16,6 +16,7 @@ export const actions: Actions = {
     const primary = data.get("primary")
     const explicitManager = data.get("explicit-manager") || null
     const initialExplicitManager = data.get("explicit-manager-initial") || null
+    const title = data.get("title")
     const startDate = data.get("from") as string
     const endDate = data.get("to") as string | null
 
@@ -33,6 +34,7 @@ export const actions: Actions = {
       ...(explicitManager !== initialExplicitManager && {
         explicit_manager: explicitManager,
       }),
+      ...(title && { title: title }),
       validity: { from: startDate, ...(endDate && { to: endDate }) },
     }
   },
