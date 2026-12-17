@@ -11,6 +11,7 @@ const KEYCLOAK = process.env.KEYCLOAK_URL ?? `${MO}/auth`
 const FACETS = {
   engagement_type: { name: "Ansat", user_key: "ansat" },
   engagement_job_function: { name: "Jurist", user_key: "jurist" },
+  title: { name: "Udvikler", user_key: "udvikler" },
   primary_type: { name: "Primær", user_key: "primary", scope: "3000" },
   association_type: { name: "Medlem", user_key: "medlem" },
   employee_address_type: { name: "Email", user_key: "EmailEmployee", scope: "EMAIL" },
