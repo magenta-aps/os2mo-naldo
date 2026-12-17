@@ -166,6 +166,14 @@
             : capital($_("job_function", { values: { n: 1 } })),
           value: dash(engagement.jobFunction?.name),
         },
+        ...(env.PUBLIC_SHOW_ENGAGEMENT_TITLE
+          ? [
+              {
+                label: capital($_("job_title")),
+                value: dash(engagement.title?.name),
+              },
+            ]
+          : []),
         ...(env.PUBLIC_SHOW_EXTENSION_1
           ? [
               {

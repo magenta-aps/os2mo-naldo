@@ -79,6 +79,7 @@ export const isEmptyEngagement = (engagement: EngagementInfo): boolean =>
   !engagement.primary?.uuid &&
   !engagement.explicitManager?.uuid &&
   !engagement.user_key &&
+  !engagement.title?.uuid &&
   !engagement.extension1 &&
   !engagement.extension4
 
@@ -140,6 +141,7 @@ export const buildUserflowPayload = (
       ...(engagement.explicitManager?.uuid && {
         explicit_manager: engagement.explicitManager.uuid,
       }),
+      ...(engagement.title?.uuid && { title: engagement.title.uuid }),
       ...(engagement.extension1 && { extension_1: engagement.extension1 }),
       ...(engagement.extension4 && { extension_4: engagement.extension4 }),
       validity: {

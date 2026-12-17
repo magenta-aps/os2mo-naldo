@@ -107,7 +107,12 @@
         {
           currentDate: at,
           orgUuid: $page.params.uuid,
-          facetUserKeys: ["engagement_type", "engagement_job_function", "primary_type"],
+          facetUserKeys: [
+            "engagement_type",
+            "engagement_job_function",
+            "primary_type",
+            ...(env.PUBLIC_SHOW_ENGAGEMENT_TITLE ? ["title"] : []),
+          ],
         },
         signal
       )
@@ -201,6 +206,18 @@
             extra_classes="basis-1/2"
           />
         </div>
+        {#if env.PUBLIC_SHOW_ENGAGEMENT_TITLE}
+          <div class="flex flex-row gap-6">
+            <Select
+              title={capital($_("job_title"))}
+              id="title"
+              iterable={filterClassesByFacetUserKey($facets.data, "title")}
+              disabled={!startDate || $facets.error}
+              extra_classes="basis-full"
+              isClearable={true}
+            />
+          </div>
+        {/if}
         {#if env.PUBLIC_SHOW_EXTENSION_1 || env.PUBLIC_SHOW_EXTENSION_4}
           <div class="flex flex-row gap-6">
             {#if env.PUBLIC_SHOW_EXTENSION_1}

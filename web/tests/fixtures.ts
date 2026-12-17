@@ -48,6 +48,7 @@ export const engagement = (patch: Partial<EngagementInfo> = {}): EngagementInfo 
   primary: undefined,
   explicitManagerPerson: undefined,
   explicitManager: undefined,
+  title: undefined,
   extension1: "",
   extension4: "",
   validated: true,

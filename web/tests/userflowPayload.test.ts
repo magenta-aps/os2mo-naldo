@@ -87,6 +87,7 @@ describe("buildUserflowPayload", () => {
             primary: { uuid: "p1", name: "Primary" },
             explicitManagerPerson: { uuid: "e2", name: "Boss" },
             explicitManager: { uuid: "m2", name: "Unit, Director" },
+            title: { uuid: "ti1", name: "Udvikler" },
             extension1: "007",
             extension4: "42",
           }),
@@ -124,6 +125,7 @@ describe("buildUserflowPayload", () => {
           job_function: "j1",
           primary: "p1",
           explicit_manager: "m2",
+          title: "ti1",
           extension_1: "007",
           extension_4: "42",
           validity: {
@@ -233,6 +235,7 @@ describe("buildUserflowPayload", () => {
     )
     expect(payload.engagementInput[0].extension_1).toBe("007")
     expect("extension_4" in payload.engagementInput[0]).toBe(false)
+    expect("title" in payload.engagementInput[0]).toBe(false)
   })
 
   it("drops rolebinding rows with no role picked", () => {
@@ -360,6 +363,11 @@ describe("isEmpty helpers", () => {
   it("treats an end date alone as a touch", () => {
     const ended = { toDate: moValidityTo(day("2020-12-31")) }
     expect(isEmptyEngagement(engagement({ ...cleanEngagement, ...ended }))).toBe(false)
+    expect(
+      isEmptyEngagement(
+        engagement({ ...cleanEngagement, title: { uuid: "ti1", name: "Udvikler" } })
+      )
+    ).toBe(false)
     expect(isEmptyItuser(ituser({ ...cleanItuser, ...ended }))).toBe(false)
     expect(isEmptyManager(manager({ ...cleanManager, ...ended }))).toBe(false)
     expect(isEmptyAddress(address({ ...cleanAddress, ...ended }))).toBe(false)

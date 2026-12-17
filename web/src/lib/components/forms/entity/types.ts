@@ -44,6 +44,7 @@ export type EngagementValues = {
   // and the summary can show them.
   explicitManagerPerson: { uuid: string; name: string } | undefined
   explicitManager: ClassValue | undefined
+  title: ClassValue | undefined
   extension1: string
   extension4: string
 }
@@ -58,6 +59,7 @@ export const createDefaultEngagementValues = (): EngagementValues => ({
   primary: undefined,
   explicitManagerPerson: undefined,
   explicitManager: undefined,
+  title: undefined,
   extension1: "",
   extension4: "",
 })
