@@ -33,6 +33,7 @@ const joinCurrentNames = (arr: any[]) =>
     .join(", ") ?? ""
 
 const showExtension1 = env.PUBLIC_SHOW_EXTENSION_1
+const showTitle = env.PUBLIC_SHOW_ENGAGEMENT_TITLE
 
 // Configuration
 
@@ -127,6 +128,16 @@ export const mainQueries: MainQuery[] = [
               getValues: (row: any) => [row.job_function_response?.current?.name ?? ""],
             },
           ]),
+      ...(showTitle
+        ? [
+            {
+              label: "job_title",
+              query: "title { uuid current { name } }",
+              getHeaders: () => [t("job_title")],
+              getValues: (row: any) => [row.title?.current?.name ?? ""],
+            },
+          ]
+        : []),
       {
         label: "user_key",
         query: "user_key",
