@@ -138,6 +138,9 @@ E2E tests:
     # survive being include'd from another repo (documented in the template).
     - name: magentaaps/os2mo:latest
       alias: mo
+      # The node caches images, so without this a new MO release is never
+      # pulled and the suite keeps running against an old one.
+      pull_policy: always
       variables:
         DB_HOST: "mox-db"
         DB_NAME: "mox"
