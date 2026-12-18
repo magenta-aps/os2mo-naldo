@@ -62,20 +62,26 @@ Pre-commit:
   script:
     - pre-commit run --all-files
 
+# The image build is the pipeline's only install. The check and test jobs
+# run inside the image it produced, where node_modules and the production
+# build already are; Kaniko's layer cache keeps the install cached as long
+# as the lockfile is unchanged.
 Svelte-check:
-  image: node:24.22.1
-  stage: lint
+  image: $IMAGE_SHA
+  stage: test
+  needs:
+    - Build Naldo
   script:
-    - cd web/
-    - yarn
+    - cd /app
     - yarn run check
 
 Unit tests:
-  image: node:24.22.1
+  image: $IMAGE_SHA
   stage: test
+  needs:
+    - Build Naldo
   script:
-    - cd web/
-    - yarn
+    - cd /app
     - yarn test
 
 E2E tests:
@@ -197,6 +203,7 @@ SvelteKit build:
     - yarn build
 
 Build Naldo:
+  needs: []
   extends:
     - .build-docker
   variables:
