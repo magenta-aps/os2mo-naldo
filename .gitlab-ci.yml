@@ -85,59 +85,73 @@ Unit tests:
     - yarn test
 
 E2E tests:
-  # Ships the browser and its OS packages — no playwright install step.
-  # Keep the tag in lockstep with @playwright/test in web/package.json.
-  # Deliberately no node_modules cache: uploading it after every job costs
-  # more than the install it saves.
-  image: mcr.microsoft.com/playwright:v1.64.1-noble
+  # Drives the image the pipeline built, started as a service, with the
+  # browser from the playwright image. That image ships the browser and its
+  # OS packages; the test runner is the only package installed, at the
+  # repository root so node resolution finds it from web/e2e without the
+  # app's own dependencies.
+  image: mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble
   stage: test
+  needs:
+    - Build Naldo
   variables:
+    # Keep in lockstep with @playwright/test in web/package.json: the
+    # browsers in the image belong to exactly this version of the runner.
+    PLAYWRIGHT_VERSION: "1.64.1"
     # Where the tests and the browser reach the stack. The browser runs in
-    # the job container, which resolves the service aliases (mo, keycloak).
-    BASE_URL: "http://localhost:4173"
+    # the job container, which resolves the service aliases (naldo, mo,
+    # keycloak).
+    BASE_URL: "http://naldo:3000"
     MO_URL: "http://mo:5000"
     KEYCLOAK_URL: "http://keycloak:8080/auth"
-    # Frontend runtime config, read by $env/dynamic/public when the preview
-    # server starts. The flags mirror docker-compose.yml so CI exercises the
-    # same forms the local dev setup does.
-    PUBLIC_BASE_URL: "http://mo:5000"
-    PUBLIC_KEYCLOAK_URL: "http://keycloak:8080/auth"
-    PUBLIC_KEYCLOAK_REALM: "mo"
-    PUBLIC_KEYCLOAK_CLIENT_ID: "mo-frontend"
-    PUBLIC_DAR_ACCESS_ADDRESSES: "true"
-    PUBLIC_SHOW_ADMIN_PANEL: "true"
-    PUBLIC_SHOW_INSIGHTS: "true"
-    PUBLIC_PRIMARY_CLASS_USER_KEY: "primary"
-    PUBLIC_SHOW_ROLEBINDINGS: "true"
-    PUBLIC_INHERIT_MANAGER: "true"
-    PUBLIC_SHOW_CPR_NUMBER: "true"
-    PUBLIC_SHOW_KLE: "true"
-    PUBLIC_SHOW_TIME_PLANNING: "true"
-    PUBLIC_SHOW_ORG_UNIT_LEVEL: "true"
-    PUBLIC_SHOW_PRIMARY_ENGAGEMENT: "true"
-    PUBLIC_SHOW_PRIMARY_ASSOCIATION: "true"
-    PUBLIC_SHOW_PRIMARY_MANAGER: "true"
-    PUBLIC_SHOW_IT_ASSOCIATIONS_TAB: "true"
-    PUBLIC_DISABLE_IT_USER_EDIT_FORM: "false"
-    PUBLIC_SHOW_EMPLOYEE_BIRTHDAY_IN_SEARCH: "true"
-    PUBLIC_SEARCH_INFINITY: "false"
-    PUBLIC_DOCS_LINK: "true"
-    PUBLIC_ONBOARDING_LINK: "true"
-    PUBLIC_SHOW_SD_CODE_IN_TREES: "false"
-    PUBLIC_SHOW_JOB_FUNCTION_USER_KEY: "false"
-    PUBLIC_SHOW_EXTENSION_1: "false"
-    PUBLIC_SHOW_EXTENSION_4: "false"
-    PUBLIC_SHOW_ITUSER_CONNECTIONS: "true"
-    PUBLIC_ENABLE_CONFEDERATIONS: "true"
-    PUBLIC_ENABLE_CLASS_TERMINATION: "true"
-    PUBLIC_ENABLE_ROLE_AUTOMATION: "true"
-    PUBLIC_ENABLE_POLICIES: "true"
-    PUBLIC_SKATTESTYRELSEN_USERFLOW: "true"
-    PUBLIC_ENABLE_SP: "false"
-    PUBLIC_ENABLE_RSD_SEARCH: "true"
-    PUBLIC_ENVIRONMENT: "dev"
   services:
     - !reference [.services:mo-backing, services]
+    # The frontend under test. Its runtime config is read by
+    # $env/dynamic/public when the server starts; the flags mirror
+    # docker-compose.yml so CI exercises the same forms the local dev setup
+    # does.
+    - name: $IMAGE_SHA
+      alias: naldo
+      variables:
+        # The server refuses a form submit whose Origin header is not this,
+        # as cross-site; the preview server CI used before did not check.
+        ORIGIN: "http://naldo:3000"
+        PUBLIC_BASE_URL: "http://mo:5000"
+        PUBLIC_KEYCLOAK_URL: "http://keycloak:8080/auth"
+        PUBLIC_KEYCLOAK_REALM: "mo"
+        PUBLIC_KEYCLOAK_CLIENT_ID: "mo-frontend"
+        PUBLIC_DAR_ACCESS_ADDRESSES: "true"
+        PUBLIC_SHOW_ADMIN_PANEL: "true"
+        PUBLIC_SHOW_INSIGHTS: "true"
+        PUBLIC_PRIMARY_CLASS_USER_KEY: "primary"
+        PUBLIC_SHOW_ROLEBINDINGS: "true"
+        PUBLIC_INHERIT_MANAGER: "true"
+        PUBLIC_SHOW_CPR_NUMBER: "true"
+        PUBLIC_SHOW_KLE: "true"
+        PUBLIC_SHOW_TIME_PLANNING: "true"
+        PUBLIC_SHOW_ORG_UNIT_LEVEL: "true"
+        PUBLIC_SHOW_PRIMARY_ENGAGEMENT: "true"
+        PUBLIC_SHOW_PRIMARY_ASSOCIATION: "true"
+        PUBLIC_SHOW_PRIMARY_MANAGER: "true"
+        PUBLIC_SHOW_IT_ASSOCIATIONS_TAB: "true"
+        PUBLIC_DISABLE_IT_USER_EDIT_FORM: "false"
+        PUBLIC_SHOW_EMPLOYEE_BIRTHDAY_IN_SEARCH: "true"
+        PUBLIC_SEARCH_INFINITY: "false"
+        PUBLIC_DOCS_LINK: "true"
+        PUBLIC_ONBOARDING_LINK: "true"
+        PUBLIC_SHOW_SD_CODE_IN_TREES: "false"
+        PUBLIC_SHOW_JOB_FUNCTION_USER_KEY: "false"
+        PUBLIC_SHOW_EXTENSION_1: "false"
+        PUBLIC_SHOW_EXTENSION_4: "false"
+        PUBLIC_SHOW_ITUSER_CONNECTIONS: "true"
+        PUBLIC_ENABLE_CONFEDERATIONS: "true"
+        PUBLIC_ENABLE_CLASS_TERMINATION: "true"
+        PUBLIC_ENABLE_ROLE_AUTOMATION: "true"
+        PUBLIC_ENABLE_POLICIES: "true"
+        PUBLIC_SKATTESTYRELSEN_USERFLOW: "true"
+        PUBLIC_ENABLE_SP: "false"
+        PUBLIC_ENABLE_RSD_SEARCH: "true"
+        PUBLIC_ENVIRONMENT: "dev"
     # The MO backend itself. Its variables are copied from the template's
     # .variables:mo — `!reference` into a service's `variables` does not
     # survive being include'd from another repo (documented in the template).
@@ -167,18 +181,15 @@ E2E tests:
             sleep 1
           done
   before_script:
+    - nproc
+    - npm install --no-save --no-package-lock --no-audit --no-fund "@playwright/test@${PLAYWRIGHT_VERSION}"
     - !reference [.services:mo-backing, before_script]
-    # The playwright image has node but not yarn.
-    - npm install --global yarn
-    - cd web/
-    - yarn
-    - yarn build
-    - yarn preview &
-    - until curl -sf -o /dev/null http://localhost:4173; do sleep 1; done
     - until curl -sf -o /dev/null http://mo:5000/health/ready; do echo "waiting for MO..."; sleep 5; done
+    - until curl -sf -o /dev/null http://naldo:3000; do echo "waiting for naldo..."; sleep 1; done
   script:
+    - cd web/
     - node e2e/seed.cjs
-    - yarn e2e
+    - ../node_modules/.bin/playwright test
   artifacts:
     when: always
     paths:

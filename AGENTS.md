@@ -19,8 +19,9 @@ next to the code they describe.
   pipeline, so the pipeline is the gate. Agents run `yarn verify` locally
   before pushing changes to forms or shared form components anyway — it is
   much faster than waiting for the pipeline.
-- Some reactivity loops freeze only the production build, so form changes
-  also run the e2e suite against `yarn build && yarn preview` the way CI does
+- Some reactivity loops freeze only the production build, which is what CI
+  tests (the pipeline's image, started as a service), so form changes also
+  run the e2e suite against `yarn build && yarn preview` locally
   (`BASE_URL=http://localhost:4173`, the CI job's `PUBLIC_*` variables).
 - Form rewrites additionally run the payload capture on both refs
   (`PAYLOAD_LABEL=old|new yarn e2e payloads`); the diff goes in the MR

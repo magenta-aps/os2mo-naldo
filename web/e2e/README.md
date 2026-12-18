@@ -8,8 +8,8 @@ write to MO.
 
 The same suite runs in CI (the `E2E tests` job): MO, Keycloak and the
 database start as GitLab services via os2mo's integration-test template, the
-frontend is served with `yarn build && yarn preview`, and `seed.cjs`
-bootstraps the empty database. All URLs come from `MO_URL`, `KEYCLOAK_URL`
+frontend is the image the pipeline built, started as a service too, and
+`seed.cjs` bootstraps the empty database. All URLs come from `MO_URL`, `KEYCLOAK_URL`
 and `BASE_URL`, defaulting to the local dev setup. The pipeline is the
 gate; running locally is optional, just much faster feedback.
 

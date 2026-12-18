@@ -9,7 +9,7 @@ const config: PlaywrightTestConfig = {
   timeout: 120_000,
   retries: 1,
   // Locally every test shares one compiling dev server, so tests run one at
-  // a time; CI serves a prebuilt preview, where parallel tests are safe.
+  // a time; CI runs the production image, where parallel tests are safe.
   workers: process.env.CI ? 2 : 1,
   // Log in once (global-setup.ts) instead of paying the Keycloak redirect
   // in every test.
