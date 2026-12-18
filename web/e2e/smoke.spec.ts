@@ -17,6 +17,10 @@ import {
 // A frozen page hangs the next interaction until the test timeout kills the
 // worker; that is the freeze detection.
 
+// The tests only read the fixture, so the workers can share this file
+// instead of one worker walking every form while the others sit idle.
+test.describe.configure({ mode: "parallel" })
+
 const sidedEditRoutes = () => {
   const routes: Record<string, (f: Fixture, t: EditTargets) => string | null> = {}
   for (const [type, { sides }] of Object.entries(EDIT_SIDES)) {
