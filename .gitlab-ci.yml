@@ -41,6 +41,11 @@ include:
       - gitlab-ci-templates/common/docker-release.v1.yml
       - gitlab-ci-templates/common/config-updater-salt.v1.yml
       - gitlab-ci-templates/common/config-updater-flux.v1.yml
+  # Master only merges linted MRs.
+  - project: "labs/salt-automation"
+    file: gitlab-ci-templates/common/pre-commit.v1.yml
+    rules:
+      - <<: *if-merge-request
 
 # Workflow
 ###########
@@ -53,14 +58,6 @@ workflow:
 default:
   # All jobs are interruptible by default
   interruptible: true
-
-Pre-commit:
-  image: python:3.9
-  stage: lint
-  before_script:
-    - pip install pre-commit
-  script:
-    - pre-commit run --all-files
 
 # The image build is the pipeline's only install. The check and test jobs
 # run inside the image it produced, where node_modules and the production
