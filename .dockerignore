@@ -4,3 +4,5 @@
 web/.svelte-kit
 web/build
 web/.env
+web/test-results
+web/e2e/.auth
