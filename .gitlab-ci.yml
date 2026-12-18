@@ -205,14 +205,8 @@ E2E tests:
         - .gitlab-ci.yml
     - <<: *if-default-branch-refs
 
-SvelteKit build:
-  image: node:24.22.1
-  stage: build
-  script:
-    - cd web/
-    - yarn
-    - yarn build
-
+# No plain `yarn build` job: the image build is the build check, and every
+# test job runs what it built.
 Build Naldo:
   needs: []
   extends:
